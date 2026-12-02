@@ -9,6 +9,7 @@ import { Art, C, toneOf } from "./Art";
 import { Hud, STAT_ICON } from "./Hud";
 import { House } from "./House";
 import { track } from "../analytics";
+import { audio } from "../audio";
 import { SwipeCard } from "./SwipeCard";
 import type { SwipeHandle } from "./SwipeCard";
 
@@ -129,6 +130,33 @@ function useTween(target: number, ms = 480): number {
 
 /* ───────────── pieces ───────────── */
 
+/** Sound on/off, remembered between visits. */
+function SoundToggle() {
+  const [muted, setMuted] = useState(audio.muted);
+  return (
+    <button
+      type="button"
+      className="sound-toggle"
+      aria-pressed={!muted}
+      aria-label={muted ? "Turn sound on" : "Turn sound off"}
+      onClick={() => {
+        audio.unlock();
+        audio.setMuted(!muted);
+        setMuted(!muted);
+      }}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+        {muted ? (
+          <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        ) : (
+          <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
+        )}
+      </svg>
+    </button>
+  );
+}
+
 
 function ShareButton({ text, className, label = "Share", where }: { text: () => string; className: string; label?: string; where: string }) {
   const [note, setNote] = useState<string | null>(null);
@@ -209,6 +237,7 @@ function Title({ xmas, best, onStart }: TitleProps) {
 
   const go = () => {
     if (phase !== "idle") return;
+    audio.unlock();
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       onStart();
       return;
@@ -222,6 +251,7 @@ function Title({ xmas, best, onStart }: TitleProps) {
 
   return (
     <div className="screen title" data-leaving={phase === "fade" || undefined}>
+      <SoundToggle />
       <p className="eyebrow">A house party survival game</p>
       <h1 className="logo">
         Just
@@ -367,6 +397,8 @@ export default function Game() {
     const key = todayKey();
     setDayKey(key);
     rngRef.current = Math.random;
+    audio.unlock();
+    audio.enterParty(0);
     const fresh = newRun(rngRef.current, themeFor(key));
     runRef.current = fresh;
     setRun(fresh);
@@ -386,6 +418,11 @@ export default function Game() {
     runRef.current = next;
     setRun(next);
     setDrag(null);
+    audio.swipe();
+    if (next.card.kind === "oracle" && cur.card.kind !== "oracle") audio.vision();
+    if (next.flags.includes("blessed") && !cur.flags.includes("blessed")) audio.blessed();
+    if (next.over) audio.leave(Boolean(next.over.special));
+    else if (phaseAt(next.minutes) !== phaseAt(cur.minutes)) audio.setPhase(phaseAt(next.minutes));
     if (next.card.kind === "oracle" && cur.card.kind !== "oracle") {
       track("oracle_seen", { animal: next.card.who, prophecy: next.pendingVision?.id ?? null, turn: next.turn });
     }
@@ -422,6 +459,7 @@ export default function Game() {
 
   const finishHowto = useCallback(() => {
     track("howto_dismissed");
+    audio.swipe();
     markHowto();
     setHowto(false);
     setHover(null);
@@ -491,7 +529,10 @@ export default function Game() {
                 </span>
               </div>
               <div className="phase">
-                <div className="phase-name">{PHASES[phase].name}</div>
+                <div className="phase-name">
+                  {PHASES[phase].name}
+                  <SoundToggle />
+                </div>
                 {best > 0 && <div className="phase-best">Best {fmtClock(best)}</div>}
               </div>
             </div>
