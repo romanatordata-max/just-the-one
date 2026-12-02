@@ -9,6 +9,7 @@ import type { Card, Kind, Side } from "../game/types";
 import { Art, C, toneOf } from "./Art";
 import { Hud, STAT_ICON } from "./Hud";
 import { House } from "./House";
+import { track } from "../analytics";
 import { SwipeCard } from "./SwipeCard";
 import type { SwipeHandle } from "./SwipeCard";
 
@@ -131,7 +132,7 @@ function useTween(target: number, ms = 480): number {
 
 type Mode = "daily" | "free";
 
-function ShareButton({ text, className, label = "Share" }: { text: () => string; className: string; label?: string }) {
+function ShareButton({ text, className, label = "Share", where }: { text: () => string; className: string; label?: string; where: string }) {
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => {
     if (!note) return;
@@ -144,6 +145,7 @@ function ShareButton({ text, className, label = "Share" }: { text: () => string;
       className={className}
       onClick={async () => {
         const how = await shareOut(text());
+        track("share_clicked", { where, result: how });
         if (how === "copied") setNote("Copied!");
         else if (how === "failed") setNote("Couldn’t share");
       }}
@@ -241,6 +243,7 @@ function Title({ xmas, best, party, daily, onStart }: TitleProps) {
           <p className="best-line">
             Party #{party}: you left at <b>{fmtClock(daily.minutes)}</b> · {daily.state}.{" "}
             <ShareButton
+              where="home"
               className="link-btn"
               label="Share"
               text={() =>
@@ -344,6 +347,7 @@ function Over({ run, best, priorBest, party, onAgain }: OverProps) {
 
         <div className="cta-row">
           <ShareButton
+            where="obituary"
             className="cta cta-line"
             text={() =>
               shareText({ daily: party, ending: end, state: obit.state, headline: obit.headline, vision: visionLine(end.flags) })
@@ -400,6 +404,7 @@ export default function Game() {
     setBanner(null);
     setHowto(!seenHowto());
     setScreen("play");
+    track("run_started", { mode: m, daily: m === "daily", theme: themeFor(key) ?? "none", party: partyNumber(key), first_time: !seenHowto() });
   }, []);
 
   const commit = useCallback((side: Side) => {
@@ -409,7 +414,32 @@ export default function Game() {
     runRef.current = next;
     setRun(next);
     setDrag(null);
+    if (next.card.kind === "oracle" && cur.card.kind !== "oracle") {
+      track("oracle_seen", { animal: next.card.who, prophecy: next.pendingVision?.id ?? null, turn: next.turn, mode: modeRef.current });
+    }
+    for (const f of ["blessed", "defied"]) {
+      if (next.flags.includes(f) && !cur.flags.includes(f)) track("prophecy_resolved", { kept: f === "blessed", card: cur.card.id });
+    }
     if (next.over) {
+      const o = next.over;
+      const ob = buildObit(o, fmtClock(o.minutes));
+      track("run_ended", {
+        mode: modeRef.current,
+        daily: modeRef.current === "daily",
+        ending: ob.state,
+        stat: o.stat,
+        end: o.end,
+        special: o.special ?? null,
+        minutes: o.minutes,
+        left_at: fmtClock(o.minutes),
+        phase: PHASES[phaseAt(o.minutes)].name,
+        turns: o.turns,
+        last_card: cur.card.id,
+        new_best: o.minutes > loadBest(),
+        oracle: o.flags.includes("oracle_cat") || o.flags.includes("oracle_dog"),
+        blessed: o.flags.includes("blessed"),
+        theme: next.theme ?? "none",
+      });
       if (next.over.minutes > loadBest()) saveBest(next.over.minutes);
       if (modeRef.current === "daily") {
         const key = dayKeyRef.current;
@@ -428,12 +458,14 @@ export default function Game() {
       setBest((b) => Math.max(b, next.over ? next.over.minutes : 0));
     } else if (phaseAt(next.minutes) !== phaseAt(cur.minutes)) {
       setBanner({ phase: phaseAt(next.minutes), key: next.turn });
+      track("phase_reached", { phase: PHASES[phaseAt(next.minutes)].name, turn: next.turn, mode: modeRef.current });
     }
   }, []);
 
   const pick = useCallback((side: Side) => cardRef.current?.fling(side), []);
 
   const finishHowto = useCallback(() => {
+    track("howto_dismissed");
     markHowto();
     setHowto(false);
     setHover(null);

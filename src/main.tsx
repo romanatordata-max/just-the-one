@@ -2,6 +2,10 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
+import { initAnalytics, track } from "./analytics";
+
+initAnalytics();
+track("game_open");
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
