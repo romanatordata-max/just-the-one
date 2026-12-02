@@ -1,0 +1,163 @@
+export type StatKey = "sobriety" | "cool" | "anxiety" | "dignity";
+export const STATS: StatKey[] = ["sobriety", "cool", "anxiety", "dignity"];
+
+/** Stat changes a choice applies (before late-night scaling). */
+export type Fx = Partial<Record<StatKey, number>>;
+
+export type Phase = 0 | 1 | 2 | 3 | 4;
+
+/** Seasonal party themes. A themed party mixes its own cards into the deck. */
+export type ThemeKey = "xmas";
+
+/** Endings you choose rather than fall into. */
+export type SpecialEnd = "home" | "dawn";
+export type Side = "left" | "right";
+
+export type Tone =
+  | "tang"
+  | "must"
+  | "teal"
+  | "cobalt"
+  | "plum"
+  | "rose"
+  | "moss"
+  | "sand"
+  | "sky"
+  | "brick"
+  | "night"
+  | "mint";
+
+export type Mood = "smile" | "grin" | "flat" | "o" | "frown" | "smirk" | "cry";
+export type Brows = "up" | "angry" | "worried";
+export type Prop =
+  | "shot"
+  | "cup"
+  | "pool"
+  | "wine"
+  | "mic"
+  | "phone"
+  | "bottle"
+  | "wave"
+  | "guitar"
+  | "vest"
+  | "gown";
+
+export type PersonKey =
+  | "dana"
+  | "gareth"
+  | "kyle"
+  | "desmond"
+  | "priya"
+  | "beth"
+  | "pool"
+  | "asker"
+  | "vest"
+  | "waver"
+  | "josh"
+  | "neighbor"
+  | "divorce"
+  | "topper"
+  | "blanket"
+  | "founder"
+  | "dj"
+  | "hugger"
+  | "nice"
+  | "coatq"
+  | "cheese"
+  | "marcus"
+  | "sam"
+  | "mum";
+
+export type SceneKey =
+  | "door"
+  | "bowls"
+  | "fern"
+  | "bottles"
+  | "sock"
+  | "cheese"
+  | "phone"
+  | "crowd"
+  | "speaker"
+  | "queue"
+  | "fridge"
+  | "punch"
+  | "moon"
+  | "duo"
+  | "plates"
+  | "mic"
+  | "pizza"
+  | "cups"
+  | "rug"
+  | "shots"
+  | "mirror"
+  | "cat"
+  | "brain"
+  | "can"
+  | "couch"
+  | "sunrise"
+  | "toaster"
+  | "glass"
+  | "coats"
+  | "soap"
+  | "tree"
+  | "dog"
+  | "cracker";
+
+export type ArtSpec =
+  | { p: PersonKey; mood?: Mood; brows?: Brows; prop?: Prop; tone?: Tone }
+  | { s: SceneKey; v?: string; tone?: Tone };
+
+/** What sort of card this is. Drives the colour-coded tag above the prompt. */
+export type Kind = "host" | "guest" | "scene" | "phone" | "brain" | "oracle";
+
+export interface Followup {
+  /** id of an arc card to schedule */
+  id: string;
+  /** how many other cards to wait first: [min, max] */
+  wait: [number, number];
+}
+
+export interface Choice {
+  label: string;
+  fx: Fx;
+  /** follow-up cards this choice sets in motion */
+  then?: Followup[];
+  /** remembered for callbacks and the obituary */
+  flag?: string;
+  /** walk out on purpose: ends the run with a special obituary */
+  end?: SpecialEnd;
+}
+
+/** When a card is allowed to show up. Cards with a condition jump the queue once it's true. */
+export interface Cond {
+  stat?: StatKey;
+  below?: number;
+  above?: number;
+  minMinutes?: number;
+  maxMinutes?: number;
+  flag?: string;
+}
+
+export interface Card {
+  id: string;
+  /** phase pool, "any" for evergreen cards, "arc" for cards only reachable as a follow-up */
+  pool: Phase | "any" | "arc";
+  /** arc cards can hold off until the party reaches this phase */
+  minPhase?: Phase;
+  /** opens a multi-card arc, so it is weighted to show up more often */
+  starter?: boolean;
+  /** only in parties with this theme */
+  theme?: ThemeKey;
+  /** only when this is true; weighted up while it is */
+  when?: Cond;
+  /** draw weight override */
+  weight?: number;
+  who: string;
+  kind: Kind;
+  /** overrides the default tag text for the kind */
+  tag?: string;
+  art: ArtSpec;
+  text: string;
+  left: Choice;
+  right: Choice;
+}
