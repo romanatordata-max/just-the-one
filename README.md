@@ -4,10 +4,9 @@ A swipe-to-decide house party survival game. It's 9 PM, you said you'd be home b
 
 A game by [David Roman](https://david-roman-portfolio.vercel.app).
 
-## Modes
+## How it plays
 
-- **Tonight's party**: one seeded party per day, the same for everyone, one go. Result shares as a newspaper obituary.
-- **Free play**: unlimited parties after that.
+- Every party is a fresh shuffle: play as many as you like. Each night ends in a newspaper obituary you can share.
 - December is Dana's Christmas party (extra themed cards).
 
 ## Develop
@@ -30,5 +29,5 @@ Vercel picks this up as a Vite project: build command `npm run build`, output di
 | `src/game/engine.ts` | phases, pacing, drift, card draw, endings |
 | `src/game/oracle.ts` | the very rare talking pet (about 1 run in 100) |
 | `src/game/obits.ts` | end-of-night obituaries and "survived by" lines |
-| `src/game/daily.ts` | daily seed, Christmas theme, share text |
+| `src/game/daily.ts` | date-based Christmas theme, share text |
 | `src/components/` | UI: game screens, card swiping, HUD, art, the house |

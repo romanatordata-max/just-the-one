@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { choose, clockParts, directionOf, driftArrows, fmtClock, fmtDuration, newRun, phaseAt, PHASES, previewOf } from "../game/engine";
 import type { RunState } from "../game/engine";
 import { buildObit, ENDS } from "../game/obits";
-import { loadDaily, partyNumber, saveDaily, seededRng, shareOut, shareText, themeFor, todayKey, visionLine } from "../game/daily";
-import type { DailyResult } from "../game/daily";
+import { shareOut, shareText, themeFor, todayKey, visionLine } from "../game/daily";
 import { STATS } from "../game/types";
 import type { Card, Kind, Side } from "../game/types";
 import { Art, C, toneOf } from "./Art";
@@ -130,7 +129,6 @@ function useTween(target: number, ms = 480): number {
 
 /* ───────────── pieces ───────────── */
 
-type Mode = "daily" | "free";
 
 function ShareButton({ text, className, label = "Share", where }: { text: () => string; className: string; label?: string; where: string }) {
   const [note, setNote] = useState<string | null>(null);
@@ -197,16 +195,14 @@ function ChoiceButton({ side, label, active, disabled, onPick, onHover }: Choice
 interface TitleProps {
   xmas: boolean;
   best: number;
-  party: number;
-  daily: DailyResult | null;
-  onStart: (mode: Mode) => void;
+  onStart: () => void;
 }
 
 /** How long the door takes to swing open, then how long the screen takes to fade. */
 const DOOR_MS = 750;
 const FADE_MS = 900;
 
-function Title({ xmas, best, party, daily, onStart }: TitleProps) {
+function Title({ xmas, best, onStart }: TitleProps) {
   const [phase, setPhase] = useState<"idle" | "door" | "fade">("idle");
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
@@ -214,13 +210,13 @@ function Title({ xmas, best, party, daily, onStart }: TitleProps) {
   const go = () => {
     if (phase !== "idle") return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      onStart("daily");
+      onStart();
       return;
     }
     setPhase("door");
     timers.current.push(
       window.setTimeout(() => setPhase("fade"), DOOR_MS),
-      window.setTimeout(() => onStart("daily"), DOOR_MS + FADE_MS),
+      window.setTimeout(() => onStart(), DOOR_MS + FADE_MS),
     );
   };
 
@@ -239,29 +235,15 @@ function Title({ xmas, best, party, daily, onStart }: TitleProps) {
       <House xmas={xmas} open={phase !== "idle"} />
 
       <div className="title-foot">
-        {daily ? (
-          <p className="best-line">
-            Party #{party}: you left at <b>{fmtClock(daily.minutes)}</b> · {daily.state}.{" "}
-            <ShareButton
-              where="home"
-              className="link-btn"
-              label="Share"
-              text={() =>
-                shareText({ daily: party, ending: daily, state: daily.state, headline: daily.headline, vision: daily.vision })
-              }
-            />
-          </p>
-        ) : (
-          <p className="best-line">
-            {best > 0 ? (
-              <>
-                Personal best: stayed until <b>{fmtClock(best)}</b>
-              </>
-            ) : (
-              "A new party every night."
-            )}
-          </p>
-        )}
+        <p className="best-line">
+          {best > 0 ? (
+            <>
+              Personal best: stayed until <b>{fmtClock(best)}</b>
+            </>
+          ) : (
+            "A new party every night."
+          )}
+        </p>
         <button type="button" className="cta" onClick={go} disabled={phase !== "idle"}>
           Go on then
         </button>
@@ -277,11 +259,10 @@ interface OverProps {
   run: RunState;
   best: number;
   priorBest: number;
-  party: number | null;
   onAgain: () => void;
 }
 
-function Over({ run, best, priorBest, party, onAgain }: OverProps) {
+function Over({ run, best, priorBest, onAgain }: OverProps) {
   const end = run.over;
   if (!end) return null;
   const time = fmtClock(end.minutes);
@@ -294,7 +275,7 @@ function Over({ run, best, priorBest, party, onAgain }: OverProps) {
       <article className="clip">
         <header className="masthead">
           <span>The Morning After</span>
-          <span>{party ? `Party #${party}` : "Obituaries"}</span>
+          <span>Obituaries</span>
         </header>
         {record && <div className="record-stamp">New personal best</div>}
 
@@ -350,11 +331,11 @@ function Over({ run, best, priorBest, party, onAgain }: OverProps) {
             where="obituary"
             className="cta cta-line"
             text={() =>
-              shareText({ daily: party, ending: end, state: obit.state, headline: obit.headline, vision: visionLine(end.flags) })
+              shareText({ ending: end, state: obit.state, headline: obit.headline, vision: visionLine(end.flags) })
             }
           />
           <button type="button" className="cta cta-ink" onClick={onAgain}>
-            {party ? "Free play" : "Play again"}
+            Play again
           </button>
         </div>
       </article>
@@ -377,24 +358,15 @@ export default function Game() {
   const [banner, setBanner] = useState<{ phase: number; key: number } | null>(null);
   const runRef = useRef(run);
   const rngRef = useRef<() => number>(Math.random);
-  const [mode, setMode] = useState<Mode>("free");
   const [dayKey, setDayKey] = useState(todayKey);
-  const [daily, setDaily] = useState<DailyResult | null>(() => loadDaily(todayKey()));
-  const party = partyNumber(dayKey);
   const cardRef = useRef<SwipeHandle>(null);
-  const modeRef = useRef<Mode>("free");
-  const dayKeyRef = useRef("");
 
-  const start = useCallback((how: Mode) => {
+
+  /** Every party is a fresh shuffle; only the date decides the theme. */
+  const start = useCallback(() => {
     const key = todayKey();
     setDayKey(key);
-    const done = loadDaily(key);
-    setDaily(done);
-    const m: Mode = how === "daily" && !done ? "daily" : "free";
-    rngRef.current = m === "daily" ? seededRng(`staying-for-one:${key}`) : Math.random;
-    setMode(m);
-    modeRef.current = m;
-    dayKeyRef.current = key;
+    rngRef.current = Math.random;
     const fresh = newRun(rngRef.current, themeFor(key));
     runRef.current = fresh;
     setRun(fresh);
@@ -404,7 +376,7 @@ export default function Game() {
     setBanner(null);
     setHowto(!seenHowto());
     setScreen("play");
-    track("run_started", { mode: m, daily: m === "daily", theme: themeFor(key) ?? "none", party: partyNumber(key), first_time: !seenHowto() });
+    track("run_started", { theme: themeFor(key) ?? "none", first_time: !seenHowto() });
   }, []);
 
   const commit = useCallback((side: Side) => {
@@ -415,7 +387,7 @@ export default function Game() {
     setRun(next);
     setDrag(null);
     if (next.card.kind === "oracle" && cur.card.kind !== "oracle") {
-      track("oracle_seen", { animal: next.card.who, prophecy: next.pendingVision?.id ?? null, turn: next.turn, mode: modeRef.current });
+      track("oracle_seen", { animal: next.card.who, prophecy: next.pendingVision?.id ?? null, turn: next.turn });
     }
     for (const f of ["blessed", "defied"]) {
       if (next.flags.includes(f) && !cur.flags.includes(f)) track("prophecy_resolved", { kept: f === "blessed", card: cur.card.id });
@@ -424,8 +396,6 @@ export default function Game() {
       const o = next.over;
       const ob = buildObit(o, fmtClock(o.minutes));
       track("run_ended", {
-        mode: modeRef.current,
-        daily: modeRef.current === "daily",
         ending: ob.state,
         stat: o.stat,
         end: o.end,
@@ -441,24 +411,10 @@ export default function Game() {
         theme: next.theme ?? "none",
       });
       if (next.over.minutes > loadBest()) saveBest(next.over.minutes);
-      if (modeRef.current === "daily") {
-        const key = dayKeyRef.current;
-        const ob = buildObit(next.over, fmtClock(next.over.minutes));
-        const res: DailyResult = {
-          key,
-          minutes: next.over.minutes,
-          turns: next.over.turns,
-          state: ob.state,
-          headline: ob.headline,
-          vision: visionLine(next.over.flags),
-        };
-        if (!loadDaily(key)) saveDaily(res);
-        setDaily(res);
-      }
       setBest((b) => Math.max(b, next.over ? next.over.minutes : 0));
     } else if (phaseAt(next.minutes) !== phaseAt(cur.minutes)) {
       setBanner({ phase: phaseAt(next.minutes), key: next.turn });
-      track("phase_reached", { phase: PHASES[phaseAt(next.minutes)].name, turn: next.turn, mode: modeRef.current });
+      track("phase_reached", { phase: PHASES[phaseAt(next.minutes)].name, turn: next.turn });
     }
   }, []);
 
@@ -492,7 +448,7 @@ export default function Game() {
         }
       } else if ((e.key === "Enter" || e.key === " ") && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
-        start(screen === "title" ? "daily" : "free");
+        start();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -514,7 +470,7 @@ export default function Game() {
       <div className="phone" data-phase={screen === "title" ? 0 : phase}>
         <div className="glow" aria-hidden="true" />
 
-        {screen === "title" && <Title xmas={themeFor(dayKey) === "xmas"} best={best} party={party} daily={daily} onStart={start} />}
+        {screen === "title" && <Title xmas={themeFor(dayKey) === "xmas"} best={best} onStart={start} />}
 
         {screen !== "title" && (
           <div className="screen play" aria-hidden={screen === "over" || undefined}>
@@ -536,7 +492,7 @@ export default function Game() {
               </div>
               <div className="phase">
                 <div className="phase-name">{PHASES[phase].name}</div>
-                {mode === "free" && best > 0 && <div className="phase-best">Best {fmtClock(best)}</div>}
+                {best > 0 && <div className="phase-best">Best {fmtClock(best)}</div>}
               </div>
             </div>
 
@@ -619,7 +575,7 @@ export default function Game() {
           </div>
         )}
 
-        {screen === "over" && <Over run={run} best={best} priorBest={priorBest} party={mode === "daily" ? party : null} onAgain={() => start("free")} />}
+        {screen === "over" && <Over run={run} best={best} priorBest={priorBest} onAgain={start} />}
       </div>
       <p className="desk-hint">Drag the card, or use the left and right arrow keys.</p>
     </main>
