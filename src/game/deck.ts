@@ -571,7 +571,7 @@ export const DECK: Card[] = [
 
   /* ═════════════ MORE 3 AM ═════════════ */
   {
-    id: "birthday", pool: 3, who: "The kitchen", kind: "scene", art: S("crowd", undefined, "night"),
+    id: "birthday", pool: 3, notIn: ["birthday"], who: "The kitchen", kind: "scene", art: S("crowd", undefined, "night"),
     text: "Someone has started singing Happy Birthday. It isn’t anybody’s birthday. Everyone has joined in anyway.",
     left: { label: "Sing it to Gerald", fx: f(-4, 10, -9, -8) },
     right: { label: "Ask, gently, whose birthday it is", fx: f(0, -9, 5, 6) },
@@ -888,6 +888,485 @@ export const DECK: Card[] = [
     text: "Breakfast options: one mince pie, cold, and a Tupperware of last year’s sprouts. Somebody has labelled them “NO.”",
     left: { label: "Mince pie and the last of the Baileys", fx: f(-9, 0, -6, 4) },
     right: { label: "Respect the label. Eat the sprouts.", fx: f(5, 10, 5, -10) },
+  },
+
+  /* ═════════════ 🎂 DANA’S 30TH ═════════════ */
+  {
+    id: "bday_card", pool: 0, theme: "birthday", starter: true, who: "The birthday card", kind: "scene", art: S("card", "bday"),
+    text: "There’s a card going round for Dana. Everyone’s written something lovely. There’s one small gap left, at the bottom.",
+    left: { label: "“Happy birthday! x”", fx: f(0, -6, -5, 6) },
+    right: { label: "Write a paragraph about a memory you’re not sure happened", fx: f(0, 8, 6, -8), then: [then("bday_card_read", 6, 9)] },
+  },
+  {
+    id: "bday_gift", pool: 0, theme: "birthday", who: "Your hands", kind: "brain", art: S("brain", "ahem", "rose"),
+    text: "You forgot a present. The petrol station on the corner sells flowers, firewood and phone chargers.",
+    left: { label: "Give Dana a bag of firewood", fx: f(0, 10, -4, -8), flag: "firewood" },
+    right: { label: "Say the present is “an experience”", fx: f(0, -5, 7, 4) },
+  },
+  {
+    id: "bday_balloons", pool: 0, theme: "birthday", who: "The balloons", kind: "scene", art: S("balloons"),
+    text: "Someone was sent to blow up forty balloons. They’re on balloon nine and have gone slightly grey.",
+    left: { label: "Take over. Lungs of steel.", fx: f(3, 8, 5, -6) },
+    right: { label: "Hand them a bag of balloons and back away", fx: f(0, -5, -6, 4) },
+  },
+  {
+    id: "bday_hat", pool: 1, theme: "birthday", who: "Your party hat", kind: "scene", art: S("balloons", undefined, "sky"),
+    text: "Everyone has a party hat. The elastic on yours snaps straight away and hits a man in the eye.",
+    left: { label: "Apologise to the man", fx: f(0, -7, 7, 8) },
+    right: { label: "Wear it balanced, no elastic, all night", fx: f(0, 10, -5, -8) },
+  },
+  {
+    id: "bday_age", pool: 1, theme: "birthday", who: "Dana’s auntie", kind: "guest", art: P("mum", { mood: "o", brows: "up" }),
+    text: "Dana’s auntie asks you, loudly, how old Dana is now. Dana is right there. Dana is making eye contact.",
+    left: { label: "“Twenty-five, isn’t she?”", fx: f(0, 10, 7, -6) },
+    right: { label: "“Old enough to know better!”", fx: f(0, -9, -4, 6) },
+  },
+  {
+    id: "bday_cake", pool: 2, theme: "birthday", who: "The cake", kind: "scene", art: S("cake", "lit"),
+    text: "The lights go off and the cake comes out. The singing starts a fraction too low and there’s no way out of it.",
+    left: { label: "Harmonise. Commit.", fx: f(-4, 10, -9, -10) },
+    right: { label: "Mouth the words", fx: f(0, -6, 5, 6) },
+  },
+  {
+    id: "bday_speech", pool: 2, theme: "birthday", who: "Dana’s best friend", kind: "guest", art: P("priya", { prop: "phone" }),
+    text: "Dana’s best friend is giving a speech from her phone. She’s scrolling. She’s still scrolling.",
+    left: { label: "Start a slow clap to wrap it up", fx: f(0, 10, 7, -12) },
+    right: { label: "Settle in. Top up your glass.", fx: f(-12, 0, -7, 4) },
+  },
+  {
+    id: "bday_leftover", pool: 3, theme: "birthday", who: "The cake", kind: "scene", art: S("cake", undefined, "night"),
+    text: "There’s half a birthday cake left, with a fork stuck in the top like a flag.",
+    left: { label: "Claim the territory", fx: f(7, 0, -9, -8) },
+    right: { label: "Wrap it in foil for Dana", fx: f(0, -5, 0, 10) },
+  },
+  {
+    id: "bday_firewood", pool: 4, theme: "birthday", who: "Dana", kind: "host", art: P("dana", { mood: "flat", brows: "up" }),
+    when: { flag: "firewood" }, weight: 3,
+    text: "Dana is opening presents on the sofa. She gets to the bag of firewood, reads the tag, and looks at you for a long time.",
+    left: { label: "“It’s for your new life as a woodsman.”", fx: f(0, 10, 5, -8) },
+    right: { label: "“They were out of flowers.”", fx: f(0, -6, -6, 6) },
+  },
+  {
+    id: "bday_card_read", pool: "arc", minPhase: 2, theme: "birthday", who: "Dana", kind: "host", art: P("dana", { mood: "o", brows: "up" }),
+    text: "Dana is reading the card out to the room. She’s reached your paragraph. She pauses at the bit about the canal boat.",
+    left: { label: "“You remember the canal boat!”", fx: f(0, 7, 9, -10), flag: "canalboat" },
+    right: { label: "“Must be someone else’s writing.”", fx: f(0, -5, -6, -6) },
+  },
+
+  /* ═════════════ 📦 THE HOUSEWARMING ═════════════ */
+  {
+    id: "hw_tour", pool: 0, theme: "housewarming", who: "Dana", kind: "host", art: P("dana", { mood: "grin" }),
+    text: "Dana is giving the tour. “And this is the room where we’ll put things.” It is entirely boxes.",
+    left: { label: "Ask about the period features", fx: f(0, -7, -5, 8) },
+    right: { label: "“So much potential!”", fx: f(0, 6, 4, -4) },
+  },
+  {
+    id: "hw_plant", pool: 0, theme: "housewarming", who: "The windowsill", kind: "scene", art: S("fern", undefined, "mint"),
+    text: "You brought a houseplant. So did everyone else. The windowsill looks like a garden centre.",
+    left: { label: "Name yours before anyone else can", fx: f(0, 8, -4, -6) },
+    right: { label: "Quietly take it home again later", fx: f(0, -5, 5, 4) },
+  },
+  {
+    id: "hw_shoes", pool: 0, theme: "housewarming", who: "The new carpet", kind: "scene", art: S("sock", undefined, "sand"),
+    text: "The new carpet is cream. Dana asks everyone to take their shoes off, then looks at you specifically.",
+    left: { label: "Shoes off. Socks on show.", fx: f(0, -5, 4, 6) },
+    right: { label: "Hover on the doormat all night", fx: f(0, 6, -4, -6) },
+  },
+  {
+    id: "hw_boxes", pool: 1, theme: "housewarming", who: "A box marked FRAGILE", kind: "scene", art: S("boxes"),
+    text: "A box marked FRAGILE is being used as a table. Someone has put a pint on it.",
+    left: { label: "Rescue the box", fx: f(0, -6, 6, 10) },
+    right: { label: "Put your drink on it too", fx: f(-4, 7, -5, -8) },
+  },
+  {
+    id: "hw_neighbours", pool: 1, theme: "housewarming", who: "The new neighbours", kind: "guest", art: P("neighbor", { mood: "smile", brows: "up" }),
+    text: "The new neighbours have popped round to say hello. They’re holding a printed list of bin days.",
+    left: { label: "Learn the bin days", fx: f(0, -9, -4, 10) },
+    right: { label: "Bring them into the kitchen", fx: f(-6, 10, 4, -6) },
+  },
+  {
+    id: "hw_gerald", pool: 1, theme: "housewarming", who: "Gerald", kind: "scene", tag: "Fern", art: S("fern"),
+    text: "Gerald the fern has moved house too. He’s got the best spot by the window, which used to be yours.",
+    left: { label: "Make peace with Gerald", fx: f(0, -4, -6, 6) },
+    right: { label: "Move him two inches to the left", fx: f(0, 6, 5, -6), flag: "gerald" },
+  },
+  {
+    id: "hw_paint", pool: 2, theme: "housewarming", who: "The paint samples", kind: "scene", art: S("door", undefined, "mint"),
+    text: "Someone has found the paint samples on the wall and is ranking them out loud. They hate “Elephant’s Breath”.",
+    left: { label: "Defend Elephant’s Breath", fx: f(0, 8, 6, -8) },
+    right: { label: "Add a sample of your own in Sharpie", fx: f(0, 10, -6, -12) },
+  },
+  {
+    id: "hw_key", pool: 2, theme: "housewarming", who: "Dana", kind: "host", art: P("dana", { mood: "smile" }),
+    text: "Dana gives you a spare key “for emergencies”. You have known Dana for eight months.",
+    left: { label: "Put it on your keyring", fx: f(0, 6, 8, -4) },
+    right: { label: "Hand it back, gently", fx: f(0, -5, -6, 8) },
+  },
+  {
+    id: "hw_boxbed", pool: 3, theme: "housewarming", who: "The hallway", kind: "scene", art: S("boxes", undefined, "night"),
+    text: "Three people are asleep on a pile of flattened boxes in the hall. It looks genuinely comfortable.",
+    left: { label: "Join the box people", fx: f(5, -6, -12, -8) },
+    right: { label: "Step over them like a hero", fx: f(0, 7, 4, 6) },
+  },
+  {
+    id: "hw_flatpack", pool: 4, theme: "housewarming", who: "The wardrobe", kind: "scene", art: S("boxes", undefined, "tang"),
+    text: "At sunrise someone decides to build Dana’s wardrobe. There are 214 screws and one Allen key.",
+    left: { label: "Hold the instructions", fx: f(4, -5, 6, 6) },
+    right: { label: "Lead the build", fx: f(0, 12, 7, -6) },
+  },
+
+  /* ═════════════ ✈️ JESS’S LEAVING DO ═════════════ */
+  {
+    id: "jess_intro", pool: 0, theme: "leaving", starter: true, who: "Jess", kind: "guest", art: P("jess"),
+    text: "It’s Jess’s leaving do. She moves to Melbourne on Tuesday. She keeps saying “it’s not forever” in a voice that means it is.",
+    left: { label: "“We’ll visit!”", fx: f(0, -5, 6, 6), then: [then("jess_cry", 8, 12)] },
+    right: { label: "Ask about the spiders", fx: f(0, 8, -4, -6), then: [then("jess_cry", 8, 12)] },
+  },
+  {
+    id: "jess_card", pool: 0, theme: "leaving", who: "The leaving card", kind: "scene", art: S("card", "leaving"),
+    text: "There’s a giant leaving card. The only space left is next to someone’s drawing of a kangaroo, which is anatomically alarming.",
+    left: { label: "Write around the kangaroo", fx: f(0, -5, 4, 6) },
+    right: { label: "Improve the kangaroo", fx: f(0, 10, -6, -10) },
+  },
+  {
+    id: "jess_cape", pool: 1, theme: "leaving", who: "A man in a flag", kind: "guest", art: P("vest", { mood: "grin" }),
+    text: "A man is wearing an Australian flag as a cape. He has never been to Australia. He has opinions about it.",
+    left: { label: "Ask him about Australia", fx: f(0, -7, -4, 6) },
+    right: { label: "Borrow the cape", fx: f(-4, 10, -6, -8) },
+  },
+  {
+    id: "jess_room", pool: 1, theme: "leaving", who: "Jess’s room", kind: "scene", art: S("boxes", undefined, "sky"),
+    text: "Jess’s room is empty except for a mattress and a framed photo of a dog nobody recognises.",
+    left: { label: "Ask about the dog", fx: f(0, -5, -6, 4) },
+    right: { label: "Lie on the mattress for a minute", fx: f(5, -4, -9, -6) },
+  },
+  {
+    id: "jess_slides", pool: 2, theme: "leaving", who: "The slideshow", kind: "scene", art: S("phone", "camera", "teal"),
+    text: "There’s a slideshow of Jess through the years. You’re in one photo, in the background, eating.",
+    left: { label: "Point at yourself, delighted", fx: f(0, 8, -5, -8) },
+    right: { label: "Pretend that isn’t you", fx: f(0, -6, 5, 4) },
+  },
+  {
+    id: "jess_stuff", pool: 2, theme: "leaving", who: "Jess", kind: "guest", art: P("jess", { mood: "grin" }),
+    text: "Jess is giving away everything she can’t take. You’re now holding a lamp, a blender and a guitar you can’t play.",
+    left: { label: "Take the lot", fx: f(0, 6, 7, -8), flag: "jessstuff" },
+    right: { label: "Just the lamp, thanks", fx: f(0, -4, -4, 5) },
+  },
+  {
+    id: "jess_goon", pool: 3, theme: "leaving", who: "Jess", kind: "guest", art: P("jess", { prop: "bottle" }),
+    text: "Jess wants one last shot with everyone, for the road. She’s pouring something from a box with a tap.",
+    left: { label: "One for Jess", fx: f(-20, 8, -8, -4) },
+    right: { label: "Raise a water. Say something lovely.", fx: f(5, -5, 4, 10) },
+  },
+  {
+    id: "jess_taxi", pool: 4, theme: "leaving", who: "A taxi", kind: "phone", art: S("phone", "clive", "sky"),
+    text: "Jess’s airport taxi isn’t until Tuesday. Someone booked one for now, by accident. It’s outside, meter running.",
+    left: { label: "Wave it off with ceremony", fx: f(0, 10, -5, -6) },
+    right: { label: "Pay him to go round the block", fx: f(5, -5, -8, 6) },
+  },
+  {
+    id: "jess_cry", pool: "arc", minPhase: 2, theme: "leaving", who: "Jess", kind: "guest", art: P("jess", { mood: "cry", brows: "worried" }),
+    text: "Jess is crying in the kitchen. She’s not sure about Melbourne. She’s holding your arm quite hard.",
+    left: { label: "“You’re going to love it.”", fx: f(0, -4, -6, 8) },
+    right: { label: "“Stay. Cancel the flight.”", fx: f(-5, 6, 8, -10), flag: "jessstay" },
+  },
+
+  /* ═════════════ 💍 DANA AND LEON’S ENGAGEMENT ═════════════ */
+  {
+    id: "eng_ring", pool: 0, theme: "engagement", starter: true, who: "The ring", kind: "scene", art: S("ring"),
+    text: "Dana and Leon are engaged. Everyone is being shown the ring. You’re next. You know nothing about rings.",
+    left: { label: "“Is that… a carat?”", fx: f(0, -6, 7, -4) },
+    right: { label: "Gasp. Hold it up to the light.", fx: f(0, 8, -4, -6), then: [then("eng_lost", 9, 13)] },
+  },
+  {
+    id: "eng_story", pool: 0, theme: "engagement", who: "Leon", kind: "guest", art: P("leon"),
+    text: "Leon is telling the proposal story. It involved a hot-air balloon and a string quartet. The quartet got airsick.",
+    left: { label: "Ask after the quartet", fx: f(0, 8, -4, -4) },
+    right: { label: "“So, no pressure on the rest of us.”", fx: f(0, 6, 6, -8) },
+  },
+  {
+    id: "eng_when", pool: 1, theme: "engagement", who: "A stranger", kind: "guest", art: P("asker", { mood: "grin" }),
+    text: "A stranger asks when it’s your turn to get married. You’re not seeing anyone. You’re holding two drinks.",
+    left: { label: "“Soon,” mysteriously", fx: f(0, 10, 6, -8) },
+    right: { label: "“They’re both for me.”", fx: f(-6, 6, -5, -6) },
+  },
+  {
+    id: "eng_napkins", pool: 1, theme: "engagement", who: "Dana’s mum", kind: "guest", art: P("mum", { prop: "phone" }),
+    text: "Dana’s mum has a wedding planner on speakerphone. She wants everyone’s view on napkin colours. Now.",
+    left: { label: "“Sage.” Confidently.", fx: f(0, 8, 5, 4) },
+    right: { label: "Back slowly out of the room", fx: f(0, -6, -6, -4) },
+  },
+  {
+    id: "eng_bestman", pool: 2, theme: "engagement", who: "The best man", kind: "guest", art: P("founder", { mood: "grin" }),
+    text: "Leon’s best man is trying his speech out on you. The wedding is eleven months away. There’s a long section about Magaluf.",
+    left: { label: "Cut the Magaluf section", fx: f(0, 7, 6, 6) },
+    right: { label: "Help punch up the Magaluf section", fx: f(-4, 10, -6, -12) },
+  },
+  {
+    id: "eng_dance", pool: 2, theme: "engagement", who: "The living room", kind: "scene", art: S("crowd", undefined, "rose"),
+    text: "Someone puts on a slow song and shouts “FIRST DANCE!” Dana and Leon aren’t dancing. You’re in the middle of the floor.",
+    left: { label: "Dance alone, magnificently", fx: f(-4, 10, -12, -12) },
+    right: { label: "Pull them onto the floor", fx: f(0, 7, 5, 6) },
+  },
+  {
+    id: "eng_dave", pool: 3, theme: "engagement", who: "Leon", kind: "guest", art: P("leon", { mood: "grin", prop: "cup" }),
+    text: "Leon puts an arm round you and says you’re definitely invited to the wedding. He calls you “Dave”.",
+    left: { label: "Accept, as Dave", fx: f(0, 6, -6, -8), flag: "dave" },
+    right: { label: "“It’s not Dave.”", fx: f(0, -5, 6, 6) },
+  },
+  {
+    id: "eng_lost", pool: "arc", minPhase: 3, theme: "engagement", who: "The kitchen", kind: "scene", art: S("ring", "empty", "night"),
+    text: "Dana took the ring off to wash up. It’s no longer by the sink. Nine people are on their hands and knees.",
+    left: { label: "Check the U-bend", fx: f(0, 8, 7, -6) },
+    right: { label: "Check your own pockets, discreetly", fx: f(0, -4, 9, 4) },
+  },
+  {
+    id: "eng_veil", pool: 4, theme: "engagement", who: "The sofa", kind: "scene", art: S("couch", undefined, "rose"),
+    text: "Morning. Dana and Leon are asleep on the sofa holding hands. Someone has drawn a tiny veil on Leon.",
+    left: { label: "Photo for the wedding slideshow", fx: f(0, 8, -5, -6) },
+    right: { label: "Gently wipe the veil off", fx: f(4, -4, 4, 8) },
+  },
+
+  /* ═════════════ 🎆 NEW YEAR’S EVE ═════════════ */
+  {
+    id: "nye_jar", pool: 0, theme: "nye", who: "The resolutions jar", kind: "scene", art: S("glass", "coaster", "night"),
+    text: "Dana has a jar for New Year’s resolutions. Everyone has to put one in. Hers is laminated.",
+    left: { label: "Write something honest", fx: f(0, -6, -6, 8), then: [then("nye_read", 10, 14)] },
+    right: { label: "Write “drink more water” and wink", fx: f(0, 8, -4, -6), then: [then("nye_read", 10, 14)] },
+  },
+  {
+    id: "nye_glasses", pool: 0, theme: "nye", who: "A box of novelty glasses", kind: "scene", art: S("countdown", undefined, "plum"),
+    text: "There’s a box of glasses shaped like next year’s numbers. The ones on yours are already bent.",
+    left: { label: "Wear them anyway", fx: f(0, 8, -5, -6) },
+    right: { label: "Fix them with Sellotape for ten minutes", fx: f(0, -6, 5, 4) },
+  },
+  {
+    id: "nye_plans", pool: 0, theme: "nye", who: "Three people", kind: "guest", art: P("topper"),
+    text: "Three people are discussing which party they’ll go on to for midnight. This was meant to be that party.",
+    left: { label: "Stay loyal to Dana", fx: f(0, -5, -4, 6) },
+    right: { label: "Ask where the better party is", fx: f(0, 9, 5, -8) },
+  },
+  {
+    id: "nye_midnight", pool: 1, theme: "nye", who: "The telly", kind: "scene", art: S("countdown"),
+    when: { minMinutes: 160, maxMinutes: 195 }, weight: 5,
+    text: "It’s nearly midnight. Everyone’s crowding round the telly for the countdown. You’re standing next to no one in particular.",
+    left: { label: "Find someone to hug at midnight", fx: f(0, 8, 9, -6) },
+    right: { label: "Hug the fridge. It’s been there for you.", fx: f(0, -4, -8, -8) },
+  },
+  {
+    id: "nye_auld", pool: 1, theme: "nye", who: "The living room", kind: "scene", art: S("crowd", undefined, "night"),
+    text: "Auld Lang Syne is happening. Nobody knows the words after the first line. Everyone is committing anyway.",
+    left: { label: "Commit hardest", fx: f(-4, 10, -9, -10) },
+    right: { label: "Hum, lips barely moving", fx: f(0, -6, 4, 6) },
+  },
+  {
+    id: "nye_fireworks", pool: 2, theme: "nye", who: "Next door’s garden", kind: "scene", art: S("countdown", "fireworks"),
+    text: "Next door is setting off fireworks. Kevin the cat is underneath your chair and would like it to stop.",
+    left: { label: "Comfort Kevin", fx: f(4, -4, -6, 8) },
+    right: { label: "Go out and watch", fx: f(-4, 8, -5, -4) },
+  },
+  {
+    id: "nye_texts", pool: 2, theme: "nye", who: "Your phone", kind: "phone", art: S("phone", "hey", "plum"),
+    text: "You’ve sent “HAPPY NEW YEAR!!” to forty contacts. Two of them are dentists. One has replied.",
+    left: { label: "Reply to the dentist", fx: f(0, -5, 6, -6) },
+    right: { label: "Phone in the fruit bowl. Done.", fx: f(0, 6, -8, 4) },
+  },
+  {
+    id: "nye_firstfoot", pool: 3, theme: "nye", who: "The front door", kind: "scene", art: S("door", undefined, "night"),
+    text: "Someone insists on first-footing: a tall, dark stranger must come in with a lump of coal. You’re the only one in a coat.",
+    left: { label: "Go out and come back with a briquette", fx: f(0, 10, 5, -6) },
+    right: { label: "Point out it’s 3 AM", fx: f(0, -7, 4, 6) },
+  },
+  {
+    id: "nye_sunrise", pool: 4, theme: "nye", who: "Outside", kind: "scene", art: S("sunrise", undefined, "rose"),
+    text: "The first sunrise of the year. Someone says “new year, new me” with their face in a bowl of crisps.",
+    left: { label: "“New year, new me.” Join the crisps.", fx: f(4, 6, -8, -6) },
+    right: { label: "Go for a brisk walk, as a statement", fx: f(7, 6, 6, 8) },
+  },
+  {
+    id: "nye_read", pool: "arc", minPhase: 3, theme: "nye", who: "Dana", kind: "host", art: P("dana", { mood: "grin", prop: "phone" }),
+    text: "Dana is reading the resolutions out, anonymously. She reads yours. Everyone turns round to look at you.",
+    left: { label: "Stand by it", fx: f(0, 8, 6, 6) },
+    right: { label: "Blame Gareth", fx: f(0, 6, -4, -10) },
+  },
+
+  /* ═════════════ ARC P · Dana’s ex ═════════════ */
+  {
+    id: "marco_arrive", pool: 1, starter: true, who: "Marco", kind: "guest", art: P("marco"),
+    text: "Dana’s ex, Marco, has turned up. Nobody invited him. He’s brought a bottle of very good wine, which is somehow worse.",
+    left: { label: "Keep him busy for Dana", fx: f(0, 6, 8, 6), then: [then("marco_coats", 3, 5)] },
+    right: { label: "Tell Dana immediately", fx: f(0, -4, 6, 8), then: [then("marco_coats", 4, 6)] },
+  },
+  {
+    id: "marco_coats", pool: "arc", minPhase: 2, who: "Marco", kind: "guest", art: P("marco", { mood: "frown", brows: "worried", prop: "wine" }),
+    text: "Marco has you cornered by the coats. He wants to know if Dana “ever mentions him”.",
+    left: { label: "“All the time.”", fx: f(0, 8, 7, -10), then: [then("marco_exit", 3, 5)] },
+    right: { label: "“Sorry, who are you?”", fx: f(0, 10, -4, -4), then: [then("marco_exit", 3, 5)] },
+  },
+  {
+    id: "marco_exit", pool: "arc", minPhase: 3, who: "Marco", kind: "guest", art: P("marco", { mood: "smile", prop: "bottle" }),
+    text: "Marco is leaving, with his good wine, half-drunk. He hugs you like you’ve been through something together.",
+    left: { label: "Hug back", fx: f(0, -4, -8, -4), flag: "marco" },
+    right: { label: "Keep the wine", fx: f(-10, 8, -4, -6), flag: "marcowine" },
+  },
+
+  /* ═════════════ ARC Q · Where’s your phone ═════════════ */
+  {
+    id: "phone_lost", pool: 2, starter: true, who: "Your pocket", kind: "brain", art: S("brain", "rec", "brick"),
+    text: "You can’t find your phone. You had it a second ago. You’ve checked the same pocket nine times.",
+    left: { label: "Get someone to ring it", fx: f(0, -5, 6, 4), then: [then("phone_ring", 1, 2)] },
+    right: { label: "Accept a phoneless life", fx: f(0, 8, -6, -4), then: [then("phone_back", 4, 7)] },
+  },
+  {
+    id: "phone_ring", pool: "arc", who: "The fridge", kind: "scene", art: S("fridge", undefined, "rose"),
+    text: "Someone rings your phone. Your ringtone starts playing from inside the fridge. It’s a song you would never admit to liking.",
+    left: { label: "Retrieve it with dignity", fx: f(0, -5, 7, -6) },
+    right: { label: "Let it ring out. Deny everything.", fx: f(0, 8, -4, -8) },
+  },
+  {
+    id: "phone_back", pool: "arc", minPhase: 3, who: "A stranger", kind: "guest", art: P("nice", { prop: "phone" }),
+    text: "Someone hands you your phone. It now has 31 new photos on it, all of a lamp.",
+    left: { label: "Post the best lamp", fx: f(0, 8, -5, -8), flag: "lamp" },
+    right: { label: "Delete them unseen", fx: f(0, -4, 4, 4) },
+  },
+
+  /* ═════════════ ARC R · Bev ═════════════ */
+  {
+    id: "bev_karaoke", pool: 2, starter: true, notIn: ["leaving"], who: "Bev", kind: "guest", art: P("bev", { prop: "mic" }),
+    text: "Bev has done three songs on the karaoke machine and scored 98 every time. She’s looking at you.",
+    left: { label: "Challenge Bev", fx: f(-4, 10, 8, -6), then: [then("bev_final", 3, 5)] },
+    right: { label: "Become Bev’s hype man", fx: f(0, 6, -6, -6), then: [then("bev_final", 3, 5)] },
+  },
+  {
+    id: "bev_final", pool: "arc", minPhase: 3, who: "Bev", kind: "guest", art: P("bev", { mood: "grin", brows: "angry", prop: "mic" }),
+    text: "It’s you and Bev in the karaoke final. The song is a ballad. The room has gone very quiet.",
+    left: { label: "Go for the key change", fx: f(-6, 12, -10, -12), flag: "karaoke" },
+    right: { label: "Concede. Hand Bev the mic.", fx: f(0, -5, -6, 8) },
+  },
+
+  /* ═════════════ ARC S · The neighbour, again ═════════════ */
+  {
+    id: "nb_knock", pool: 1, starter: true, who: "The neighbour", kind: "guest", tag: "Not a guest", art: P("neighbor", { mood: "smile" }),
+    text: "The neighbour knocks to ask if you could “keep it down a touch”. He’s very polite. He’s wearing a cardigan.",
+    left: { label: "Promise solemnly", fx: f(0, -5, -4, 8), then: [then("nb_return", 6, 9)] },
+    right: { label: "Offer him a sausage roll", fx: f(0, 8, 4, -4), then: [then("nb_return", 6, 9)] },
+  },
+  {
+    id: "nb_return", pool: "arc", minPhase: 3, who: "The neighbour", kind: "guest", tag: "Not a guest", art: P("neighbor"),
+    text: "The neighbour is back. He’s in a dressing gown now, holding a printout of the local noise regulations.",
+    left: { label: "Read the regulations with him", fx: f(3, -6, -6, 8) },
+    right: { label: "Invite him in. It’s 3 AM.", fx: f(-6, 10, 4, -8), flag: "neighbourin" },
+  },
+  {
+    id: "nb_dj", pool: 4, who: "The neighbour", kind: "guest", tag: "Guest now", art: P("neighbor", { mood: "grin", brows: "up" }),
+    when: { flag: "neighbourin" }, weight: 4,
+    text: "The neighbour is still here. He’s DJing. He is, unbelievably, very good.",
+    left: { label: "Request a song", fx: f(0, 8, -6, -4) },
+    right: { label: "Ask about the noise regulations", fx: f(0, -5, 4, 6) },
+  },
+
+  /* ═════════════ RARE SURPRISES · roughly one run in thirty ═════════════ */
+  {
+    id: "rare_lookalike", pool: "any", weight: 0.012, who: "A famous face", kind: "guest", tag: "Rare", art: P("founder", { mood: "smirk" }),
+    text: "Someone who looks exactly like a famous actor has arrived. Everyone’s pretending not to notice. So is he.",
+    left: { label: "Ask for a selfie", fx: f(0, -6, 7, -8) },
+    right: { label: "Treat him like anyone else", fx: f(0, 10, -4, 6) },
+  },
+  {
+    id: "rare_powercut", pool: "any", weight: 0.012, who: "The fuse box", kind: "scene", tag: "Rare", art: S("dark"),
+    text: "The power goes out. The music stops. Thirty phone torches come on at once, all pointing at you.",
+    left: { label: "Tell a ghost story", fx: f(0, 10, -6, -6) },
+    right: { label: "Find the fuse box", fx: f(4, -4, 6, 10) },
+  },
+  {
+    id: "rare_alarm", pool: "any", weight: 0.012, who: "The fire alarm", kind: "scene", tag: "Rare", art: S("toaster", "smoke", "brick"),
+    text: "The fire alarm goes and everyone files out into the cold garden. Someone has brought the cheeseboard.",
+    left: { label: "Guard the cheeseboard", fx: f(4, 8, -6, -6) },
+    right: { label: "Take a headcount", fx: f(3, -5, 5, 10) },
+  },
+  {
+    id: "rare_proposal", pool: "any", weight: 0.012, notIn: ["engagement"], who: "Two strangers", kind: "scene", tag: "Rare", art: S("ring", undefined, "rose"),
+    text: "Someone is proposing in the living room. It’s not their party or their living room. They want you to film it.",
+    left: { label: "Film it beautifully", fx: f(0, 6, 5, 6) },
+    right: { label: "Suggest a different living room", fx: f(0, -6, 7, -6) },
+  },
+  {
+    id: "rare_fox", pool: "any", weight: 0.012, who: "A fox", kind: "scene", tag: "Rare", art: S("cat", "fox", "moss"),
+    text: "A fox has walked in through the back door and is eating a sausage roll in the kitchen. Nobody is moving.",
+    left: { label: "Shoo it out with a tea towel", fx: f(0, 10, 9, 4) },
+    right: { label: "Let the fox have this", fx: f(0, -4, -9, -6) },
+  },
+  {
+    id: "rare_ghost", pool: "any", weight: 0.012, who: "Upstairs", kind: "scene", tag: "Rare", art: S("door", "bed", "plum"),
+    text: "Dana mentions, casually, that the house is haunted. Just then the upstairs toilet flushes. Everyone is downstairs.",
+    left: { label: "Investigate", fx: f(0, 10, 9, -4) },
+    right: { label: "Never go upstairs again", fx: f(0, -5, 6, 6) },
+  },
+
+  /* ═════════════ MORE DAWN ═════════════ */
+  {
+    id: "dawn_milk", pool: 4, who: "The milkman", kind: "guest", art: P("nice", { mood: "smile" }),
+    text: "There’s a milkman outside. You didn’t know there were still milkmen. He nods at you like he knows.",
+    left: { label: "Nod back", fx: f(0, 6, -5, 4) },
+    right: { label: "Buy a pint off him", fx: f(5, 8, -4, -4) },
+  },
+  {
+    id: "dawn_shower", pool: 4, who: "The bathroom", kind: "scene", art: S("bath", undefined, "sky"),
+    text: "Someone is singing in the shower. It’s 6 AM and it isn’t their house.",
+    left: { label: "Join in from the landing", fx: f(0, 8, -6, -8) },
+    right: { label: "Knock and ask for a towel", fx: f(0, -5, 4, 6) },
+  },
+  {
+    id: "dawn_hangover", pool: 4, who: "Your head", kind: "brain", art: S("brain", "2014", "sky"),
+    text: "The first wave of the hangover arrives early, like a guest who didn’t read the invite.",
+    left: { label: "Paracetamol and a pint of water", fx: f(10, -4, -6, 6) },
+    right: { label: "Keep drinking. Postpone it.", fx: f(-14, 6, -6, -6) },
+  },
+  {
+    id: "dawn_bins", pool: 4, who: "Dana", kind: "host", art: P("dana", { mood: "cry", brows: "worried", prop: "gown" }),
+    text: "Dana is in the garden in her dressing gown, crying gently at the state of the recycling.",
+    left: { label: "Help sort the bottles", fx: f(4, -4, -5, 10) },
+    right: { label: "Photo for the group chat", fx: f(0, 8, 4, -10) },
+  },
+  {
+    id: "dawn_kebab", pool: 4, who: "The kitchen", kind: "scene", art: S("pizza", undefined, "tang"),
+    text: "Someone has come back with a kebab. It’s half six in the morning. Where is open?",
+    left: { label: "Ask no questions. Eat.", fx: f(7, 4, -8, -8) },
+    right: { label: "Ask questions", fx: f(0, -4, 6, 4) },
+  },
+  {
+    id: "dawn_parcel", pool: 4, who: "The postman", kind: "guest", art: P("vest", { mood: "smile" }),
+    text: "The postman has a parcel for Dana. You sign for it, as Dana.",
+    left: { label: "Sign with a flourish", fx: f(0, 8, 5, -6) },
+    right: { label: "Sign it “Dave”", fx: f(0, 6, -4, -6), flag: "dave" },
+  },
+  {
+    id: "dawn_blanket", pool: 4, who: "The sofa", kind: "scene", art: S("couch", undefined, "sky"),
+    text: "There’s one blanket left and two of you on the sofa. The other person is pretending to be asleep, badly.",
+    left: { label: "Share the blanket", fx: f(4, -4, -6, 4) },
+    right: { label: "Take the blanket. Survival.", fx: f(4, 6, -5, -8) },
+  },
+  {
+    id: "dawn_gerald", pool: 4, who: "Gerald", kind: "scene", tag: "Fern", art: S("fern", undefined, "sky"),
+    text: "In daylight, Gerald the fern looks different. Older. Wiser. He has seen things tonight.",
+    left: { label: "Thank Gerald", fx: f(0, -4, -8, -4) },
+    right: { label: "Water him, properly this time", fx: f(4, -4, -4, 8) },
+  },
+
+  /* ═════════════ TWO MORE WAYS OUT ═════════════ */
+  {
+    id: "bath_rest", pool: 3, who: "The upstairs bath", kind: "scene", art: S("bath"),
+    when: { stat: "sobriety", below: 35 }, weight: 1.2,
+    text: "The bath upstairs is empty and dry and, honestly, looks very comfortable.",
+    left: { label: "Lie down in it. Just for a minute.", fx: f(5, -6, -10, -6), end: "bath" },
+    right: { label: "Go back down to the party", fx: f(3, 4, 4, 4) },
+  },
+  {
+    id: "decks", pool: 3, who: "The laptop", kind: "scene", art: S("speaker", undefined, "plum"),
+    when: { minMinutes: 380 }, weight: 0.3,
+    text: "The DJ has gone to the loo and left the laptop open. The whole room turns to look at you.",
+    left: { label: "Take the decks. Forever.", fx: f(-4, 12, -8, -8), end: "dj" },
+    right: { label: "Guard the laptop until he’s back", fx: f(0, -5, 5, 6) },
   },
 ];
 

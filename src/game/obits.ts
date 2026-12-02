@@ -89,6 +89,24 @@ const OBITS: Record<`${StatKey}-${"low" | "high"}`, Template> = {
 };
 
 const SPECIAL: Record<SpecialEnd, Template & { cause: string }> = {
+  bath: {
+    state: "Out for the Count",
+    headline: "Found asleep in the bath, fully clothed, holding a rubber duck",
+    cause: "Went upstairs for a lie-down",
+    art: { s: "bath", tone: "sky" },
+    body: (t) =>
+      `At ${t}, you went upstairs “for a minute” and climbed into the empty bath, fully clothed. You were found there at nine the next morning by Dana, who needed a shower, holding a rubber duck you had apparently been talking to. You described it later as the best sleep of your life.`,
+  },
+  dj: {
+    state: "Resident DJ",
+    headline: "Took over the decks and never gave them back",
+    cause: "Seized the laptop",
+    art: { s: "speaker", tone: "plum" },
+    body: (t, has) =>
+      `At ${t}, the DJ went to the loo and you stepped up to the laptop. You did not step down again. The set ran until the neighbours’ alarms went off${
+        has("karaoke") ? ", with a reprise of your karaoke final by popular demand" : ""
+      }. The DJ came back, watched for a minute, nodded, and went home. You have been asked to do a wedding.`,
+  },
   home: {
     state: "A Person of Your Word",
     headline: "Left the party at eleven, exactly as promised",
@@ -111,6 +129,15 @@ const SPECIAL: Record<SpecialEnd, Template & { cause: string }> = {
 
 /** Things you set in motion tonight and left behind. Later choices are listed first. */
 const LEGACY: [flag: string, text: string][] = [
+  ["jessstay", "Jess, now possibly not moving to Melbourne"],
+  ["neighbourin", "a neighbour who is a surprisingly good DJ"],
+  ["marcowine", "half a bottle of Marco’s very good wine"],
+  ["karaoke", "a karaoke score that will be talked about"],
+  ["canalboat", "a canal boat memory that may not be real"],
+  ["firewood", "a birthday bag of firewood"],
+  ["jessstuff", "a lamp, a blender and a guitar"],
+  ["lamp", "31 photos of a lamp"],
+  ["marco", "Marco, who hugged you"],
   ["blessed", "a household animal that is, it turns out, divine"],
   ["defied", "a prophecy, unfulfilled"],
   ["sam", "a new number, saved as “Sam Party”"],

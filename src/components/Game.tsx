@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { choose, clockParts, directionOf, fmtClock, fmtDuration, newRun, phaseAt, PHASES, previewOf } from "../game/engine";
 import type { RunState } from "../game/engine";
 import { buildObit, ENDS } from "../game/obits";
-import { shareOut, shareText, themeFor, todayKey, visionLine } from "../game/daily";
+import { shareOut, shareText, visionLine } from "../game/daily";
+import { pickTheme, THEMES } from "../game/themes";
 import { STATS } from "../game/types";
 import type { Card, Kind, Side } from "../game/types";
 import { Art, C, toneOf } from "./Art";
@@ -221,7 +222,7 @@ function ChoiceButton({ side, label, active, disabled, onPick, onHover }: Choice
 }
 
 interface TitleProps {
-  xmas: boolean;
+  month: number;
   best: number;
   onStart: () => void;
 }
@@ -230,7 +231,7 @@ interface TitleProps {
 const DOOR_MS = 750;
 const FADE_MS = 900;
 
-function Title({ xmas, best, onStart }: TitleProps) {
+function Title({ month, best, onStart }: TitleProps) {
   const [phase, setPhase] = useState<"idle" | "door" | "fade">("idle");
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
@@ -259,10 +260,10 @@ function Title({ xmas, best, onStart }: TitleProps) {
         <em>the</em> One
       </h1>
       <p className="lede">
-        {xmas ? "9 PM, Dana’s Christmas party." : "9 PM, Dana’s place."} You said you’d be home by eleven.
+        9 PM, Dana’s house party. You said you’d be home by eleven.
       </p>
 
-      <House xmas={xmas} open={phase !== "idle"} />
+      <House month={month} open={phase !== "idle"} />
 
       <div className="title-foot">
         <p className="best-line">
@@ -361,7 +362,7 @@ function Over({ run, best, priorBest, onAgain }: OverProps) {
             where="obituary"
             className="cta cta-line"
             text={() =>
-              shareText({ ending: end, state: obit.state, headline: obit.headline, vision: visionLine(end.flags) })
+              shareText({ ending: end, occasion: run.theme ? THEMES[run.theme].name : undefined, state: obit.state, headline: obit.headline, vision: visionLine(end.flags) })
             }
           />
           <button type="button" className="cta cta-ink" onClick={onAgain}>
@@ -385,30 +386,33 @@ export default function Game() {
   const [drag, setDrag] = useState<Side | null>(null);
   const [hover, setHover] = useState<Side | null>(null);
   const [howto, setHowto] = useState(false);
-  const [banner, setBanner] = useState<{ phase: number; key: number } | null>(null);
+  const [banner, setBanner] = useState<{ title: string; line: string; key: string } | null>(null);
+  const openingBanner = useRef<{ title: string; line: string; key: string } | null>(null);
   const runRef = useRef(run);
   const rngRef = useRef<() => number>(Math.random);
-  const [dayKey, setDayKey] = useState(todayKey);
+
   const cardRef = useRef<SwipeHandle>(null);
 
 
   /** Every party is a fresh shuffle; only the date decides the theme. */
   const start = useCallback(() => {
-    const key = todayKey();
-    setDayKey(key);
     rngRef.current = Math.random;
     audio.unlock();
     audio.enterParty(0);
-    const fresh = newRun(rngRef.current, themeFor(key));
+    const theme = pickTheme(new Date(), Math.random);
+    const fresh = newRun(rngRef.current, theme);
     runRef.current = fresh;
     setRun(fresh);
     setPriorBest(loadBest());
     setDrag(null);
     setHover(null);
-    setBanner(null);
+    // announce the occasion: straight away, or once the how-to card is out of the way
+    const opening = { title: `9 PM · ${THEMES[theme].name}`, line: THEMES[theme].line, key: `open-${Date.now()}` };
+    openingBanner.current = seenHowto() ? null : opening;
+    setBanner(seenHowto() ? opening : null);
     setHowto(!seenHowto());
     setScreen("play");
-    track("run_started", { theme: themeFor(key) ?? "none", first_time: !seenHowto() });
+    track("run_started", { theme, first_time: !seenHowto() });
   }, []);
 
   const commit = useCallback((side: Side) => {
@@ -450,7 +454,8 @@ export default function Game() {
       if (next.over.minutes > loadBest()) saveBest(next.over.minutes);
       setBest((b) => Math.max(b, next.over ? next.over.minutes : 0));
     } else if (phaseAt(next.minutes) !== phaseAt(cur.minutes)) {
-      setBanner({ phase: phaseAt(next.minutes), key: next.turn });
+      const ph = PHASES[phaseAt(next.minutes)];
+      setBanner({ title: `${ph.hour} · ${ph.name}`, line: ph.line, key: `phase-${next.turn}` });
       track("phase_reached", { phase: PHASES[phaseAt(next.minutes)].name, turn: next.turn });
     }
   }, []);
@@ -460,6 +465,8 @@ export default function Game() {
   const finishHowto = useCallback(() => {
     track("howto_dismissed");
     audio.swipe();
+    if (openingBanner.current) setBanner(openingBanner.current);
+    openingBanner.current = null;
     markHowto();
     setHowto(false);
     setHover(null);
@@ -508,7 +515,7 @@ export default function Game() {
       <div className="phone" data-phase={screen === "title" ? 0 : phase}>
         <div className="glow" aria-hidden="true" />
 
-        {screen === "title" && <Title xmas={themeFor(dayKey) === "xmas"} best={best} onStart={start} />}
+        {screen === "title" && <Title month={new Date().getMonth()} best={best} onStart={start} />}
 
         {screen !== "title" && (
           <div className="screen play" aria-hidden={screen === "over" || undefined}>
@@ -587,10 +594,8 @@ export default function Game() {
               )}
               {banner && !ended && !run.note && (
                 <div key={banner.key} className="banner" role="status">
-                  <b>
-                    {PHASES[banner.phase].hour} · {PHASES[banner.phase].name}
-                  </b>
-                  <span>{PHASES[banner.phase].line}</span>
+                  <b>{banner.title}</b>
+                  <span>{banner.line}</span>
                 </div>
               )}
             </div>

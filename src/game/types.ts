@@ -7,10 +7,10 @@ export type Fx = Partial<Record<StatKey, number>>;
 export type Phase = 0 | 1 | 2 | 3 | 4;
 
 /** Seasonal party themes. A themed party mixes its own cards into the deck. */
-export type ThemeKey = "xmas";
+export type ThemeKey = "xmas" | "nye" | "birthday" | "housewarming" | "leaving" | "engagement";
 
 /** Endings you choose rather than fall into. */
-export type SpecialEnd = "home" | "dawn";
+export type SpecialEnd = "home" | "dawn" | "bath" | "dj";
 export type Side = "left" | "right";
 
 export type Tone =
@@ -66,7 +66,11 @@ export type PersonKey =
   | "cheese"
   | "marcus"
   | "sam"
-  | "mum";
+  | "mum"
+  | "leon"
+  | "jess"
+  | "marco"
+  | "bev";
 
 export type SceneKey =
   | "door"
@@ -101,7 +105,15 @@ export type SceneKey =
   | "soap"
   | "tree"
   | "dog"
-  | "cracker";
+  | "cracker"
+  | "cake"
+  | "balloons"
+  | "boxes"
+  | "ring"
+  | "countdown"
+  | "card"
+  | "dark"
+  | "bath";
 
 export type ArtSpec =
   | { p: PersonKey; mood?: Mood; brows?: Brows; prop?: Prop; tone?: Tone }
@@ -148,6 +160,8 @@ export interface Card {
   starter?: boolean;
   /** only in parties with this theme */
   theme?: ThemeKey;
+  /** never in parties with these themes (it would contradict them) */
+  notIn?: ThemeKey[];
   /** only when this is true; weighted up while it is */
   when?: Cond;
   /** draw weight override */

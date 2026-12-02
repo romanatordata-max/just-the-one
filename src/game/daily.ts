@@ -1,5 +1,4 @@
 import { fmtClock } from "./engine";
-import type { ThemeKey } from "./types";
 
 /** Today's date in the player's own time zone, as YYYY-MM-DD. */
 export function todayKey(now = new Date()): string {
@@ -7,11 +6,6 @@ export function todayKey(now = new Date()): string {
   const m = String(now.getMonth() + 1).padStart(2, "0");
   const d = String(now.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
-}
-
-/** Which party it is tonight. December is the Christmas party. */
-export function themeFor(key: string): ThemeKey | null {
-  return key.slice(5, 7) === "12" ? "xmas" : null;
 }
 
 /** A line for the share text if an animal spoke to you tonight. */
@@ -25,6 +19,8 @@ export function visionLine(flags: string[]): string | undefined {
 const ENDING_MARK: Record<string, string> = {
   "Last One Standing": "🌅",
   "A Person of Your Word": "🏠",
+  "Out for the Count": "🛁",
+  "Resident DJ": "🎧",
 };
 
 /**
@@ -36,13 +32,14 @@ const ENDING_MARK: Record<string, string> = {
  */
 export function shareText(opts: {
   ending: { minutes: number };
+  occasion?: string;
   state: string;
   headline: string;
   vision?: string;
 }): string {
-  const { ending, state, headline, vision } = opts;
+  const { ending, occasion, state, headline, vision } = opts;
   const lines = [
-    "🗞️ Just the One",
+    occasion ? `🗞️ Just the One · ${occasion}` : "🗞️ Just the One",
     `“${headline}”`,
     `${ENDING_MARK[state] ?? "💀"} ${state} · left at ${fmtClock(ending.minutes)}`,
   ];

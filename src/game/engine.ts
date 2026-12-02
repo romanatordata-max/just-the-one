@@ -239,7 +239,11 @@ function drawRaw(
   }
 
   // 3. Otherwise a fresh card from this phase, with the odd evergreen mixed in.
-  const ok = (c: Card) => !used.includes(c.id) && (!c.theme || c.theme === run.theme) && holds(c.when, run);
+  const ok = (c: Card) =>
+    !used.includes(c.id) &&
+    (!c.theme || c.theme === run.theme) &&
+    !(run.theme && c.notIn?.includes(run.theme)) &&
+    holds(c.when, run);
   const fresh = (test: (c: Card) => boolean) => DECK.filter((c) => test(c) && ok(c));
   let pool = fresh((c) => c.pool === phase);
   const any = fresh((c) => c.pool === "any");
@@ -257,7 +261,9 @@ function drawRaw(
       DECK.filter((c) => (c.pool === "any" || c.pool === 3 || c.pool === 4) && !c.when && !c.weight).map((c) => c.id),
     );
     used = used.filter((id) => !recycle.has(id) || id === run.card.id);
-    pool = DECK.filter((c) => recycle.has(c.id) && !used.includes(c.id) && (!c.theme || c.theme === run.theme));
+    pool = DECK.filter(
+      (c) => recycle.has(c.id) && !used.includes(c.id) && (!c.theme || c.theme === run.theme) && !(run.theme && c.notIn?.includes(run.theme)),
+    );
   }
 
   const card = pick(pool, weightOf, rng);

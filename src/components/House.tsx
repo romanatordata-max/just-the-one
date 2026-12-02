@@ -5,7 +5,12 @@ import { C } from "./Art";
  * a crowd bobbing behind one, Gerald in another, notes drifting from the chimney.
  * December adds a wreath and fairy lights along the roof.
  */
-export function House({ xmas, open = false }: { xmas: boolean; open?: boolean }) {
+export function House({ month, open = false }: { month: number; open?: boolean }) {
+  const xmas = month === 11;
+  const hearts = month === 1;
+  const spring = month === 2 || month === 3;
+  const autumn = month === 9;
+  const bunting = !xmas && !hearts && !spring && !autumn;
   const ink = C.ink;
   const wall = "#3b2a3c";
   const roof = "#221826";
@@ -109,6 +114,59 @@ export function House({ xmas, open = false }: { xmas: boolean; open?: boolean })
       </g>
       <rect x="128" y="214" width="44" height="5" rx="1.5" fill={roof} />
 
+      {(bunting || spring) && (
+        <>
+          <path d="M60 106Q150 126 240 106" fill="none" stroke={C.paper} strokeWidth="1" opacity=".5" />
+          {Array.from({ length: 10 }, (_, i) => {
+            const x = 70 + i * 17;
+            const y = 108 + Math.sin((i / 9) * Math.PI) * 9;
+            const fill = (spring ? [C.mint, C.sky, "#F7C8DA", C.must] : [C.rose, C.must, C.teal, C.sky])[i % 4];
+            return <path key={i} d={`M${x - 6} ${y}H${x + 6}L${x} ${y + 11}Z`} fill={fill} opacity=".9" />;
+          })}
+        </>
+      )}
+      {spring && (
+        <g>
+          {[
+            [118, 212, C.mint],
+            [182, 213, "#F7C8DA"],
+          ].map(([x, y, c], i) => (
+            <ellipse key={i} cx={x as number} cy={y as number} rx="5" ry="7" fill={c as string} />
+          ))}
+        </g>
+      )}
+      {hearts && (
+        <>
+          <path d="M60 106Q150 126 240 106" fill="none" stroke={C.paper} strokeWidth="1" opacity=".5" />
+          {Array.from({ length: 9 }, (_, i) => {
+            const x = 72 + i * 19;
+            const y = 112 + Math.sin((i / 8) * Math.PI) * 9;
+            return (
+              <path
+                key={i}
+                className="bulb"
+                style={{ animationDelay: `${-i * 0.4}s` }}
+                d={`M${x} ${y + 6}l-6-6a3.6 3.6 0 0 1 6-4a3.6 3.6 0 0 1 6 4Z`}
+                fill={i % 2 ? C.rose : "#F7C8DA"}
+              />
+            );
+          })}
+        </>
+      )}
+      {autumn && (
+        <g>
+          {[
+            [120, 210, 9],
+            [182, 211, 7],
+          ].map(([x, y, r], i) => (
+            <g key={i}>
+              <ellipse cx={x as number} cy={y as number} rx={(r as number) * 1.3} ry={r as number} fill={C.tang} />
+              <rect x={(x as number) - 1.5} y={(y as number) - (r as number) - 4} width="3" height="5" fill={C.moss} />
+              <path d={`M${(x as number) - 4} ${(y as number) - 1}h2M${(x as number) + 2} ${(y as number) - 1}h2`} stroke="#FFD27A" strokeWidth="1.5" />
+            </g>
+          ))}
+        </g>
+      )}
       {xmas && (
         <>
           <path d="M56 104L150 38L244 104" fill="none" stroke={ink} strokeWidth="1" opacity=".6" />

@@ -67,6 +67,10 @@ const PEOPLE: Record<PersonKey, Face> = {
   marcus: { skin: 2, hair: "#2E211A", style: "flat", top: C.brick, tone: "must", mood: "smirk", brows: "angry", facial: "stache" },
   sam: { skin: 3, hair: "#B8622C", style: "curly", top: C.mint, tone: "rose", mood: "grin", brows: "up" },
   mum: { skin: 3, hair: "#D8D2CC", style: "bob", top: C.brick, tone: "moss", mood: "smile", brows: "up", glasses: true, prop: "wine" },
+  leon: { skin: 1, hair: "#2E211A", style: "side", top: C.cobalt, tone: "rose", mood: "grin", brows: "up", facial: "beard" },
+  jess: { skin: 0, hair: "#E0B04A", style: "long", top: C.teal, tone: "sky", mood: "smile", brows: "up" },
+  marco: { skin: 2, hair: ink, style: "flat", top: ink, tone: "plum", mood: "smirk", facial: "stache", prop: "wine" },
+  bev: { skin: 4, hair: "#B8622C", style: "curly", top: C.rose, tone: "must", mood: "grin", brows: "up", prop: "mic" },
 };
 
 const FRINGE = "M56 94Q50 42 100 42Q150 42 144 94Q134 64 100 64Q66 64 56 94Z";
@@ -726,7 +730,22 @@ const SCENES: Record<SceneKey, { tone: Tone; draw: (v?: string) => ReactNode }> 
   },
   cat: {
     tone: "must",
-    draw: () => (
+    draw: (v) =>
+      v === "fox" ? (
+        <>
+          <path d="M140 200Q196 196 178 132Q170 160 150 170Z" fill="#D9642B" />
+          <path d="M178 132Q186 150 176 162Q170 150 178 132Z" fill={C.paper} />
+          <path d="M56 206Q52 128 100 124Q148 128 144 206Z" fill="#D9642B" />
+          <path d="M80 206Q82 150 100 146Q118 150 120 206Z" fill={C.paper} />
+          <path d="M62 84L60 34L96 62ZM138 84L140 34L104 62Z" fill="#D9642B" />
+          <path d="M66 74L66 46L86 62ZM134 74L134 46L114 62Z" fill={ink} opacity=".6" />
+          <path d="M58 82Q62 52 100 52Q138 52 142 82L100 132Z" fill="#E8773A" />
+          <path d="M64 92Q82 104 100 132Q118 104 136 92Q120 98 100 98Q80 98 64 92Z" fill={C.paper} />
+          <ellipse cx="84" cy="84" rx="5" ry="6" fill={ink} /><ellipse cx="116" cy="84" rx="5" ry="6" fill={ink} />
+          <circle cx="100" cy="128" r="6" fill={ink} />
+          <path d="M112 150q16-8 26 2q-12 2-14 12Z" fill="#C98B5E" />
+        </>
+      ) : (
       <>
         <path d="M142 196Q186 190 172 140" stroke={ink} strokeWidth="13" fill="none" strokeLinecap="round" />
         <path d="M52 206Q48 122 100 118Q152 122 148 206Z" fill={ink} />
@@ -736,7 +755,7 @@ const SCENES: Record<SceneKey, { tone: Tone; draw: (v?: string) => ReactNode }> 
         <rect x="82.5" y="80" width="3" height="16" rx="1.5" fill={ink} /><rect x="114.5" y="80" width="3" height="16" rx="1.5" fill={ink} />
         <path d="M95 102h10l-5 6Z" fill={C.rose} />
       </>
-    ),
+      ),
   },
   brain: {
     tone: "tang",
@@ -968,6 +987,163 @@ const SCENES: Record<SceneKey, { tone: Tone; draw: (v?: string) => ReactNode }> 
         <rect x="56" y="104" width="88" height="36" rx="6" fill={C.rose} />
         {[72, 92, 112, 132].map((x) => <rect key={x} x={x - 3} y="104" width="6" height="36" fill={C.paper} opacity=".8" />)}
         <path d="M144 122L156 118" stroke={ink} strokeWidth="3" />
+      </>
+    ),
+  },
+  cake: {
+    tone: "rose",
+    draw: (v) => (
+      <>
+        <ellipse cx="100" cy="186" rx="80" ry="14" fill={C.paper} />
+        <rect x="40" y="110" width="120" height="72" rx="10" fill={C.paper} />
+        <path d="M40 124Q40 108 56 108H144Q160 108 160 124V132Q150 142 140 132Q130 146 118 132Q108 144 96 132Q84 146 74 132Q62 144 52 132Q46 138 40 132Z" fill={C.rose} />
+        <rect x="40" y="152" width="120" height="8" fill={C.must} opacity=".7" />
+        {[64, 88, 112, 136].map((x) => (
+          <g key={x}>
+            <rect x={x - 3} y="84" width="6" height="26" rx="2" fill={x % 48 === 16 ? C.sky : C.mint} />
+            {v === "lit" && <path d={`M${x} 64q8 10 0 18q-8-8 0-18Z`} fill={C.must} />}
+          </g>
+        ))}
+        <text x="100" y="58" {...txt(30, C.paper)}>30</text>
+      </>
+    ),
+  },
+  balloons: {
+    tone: "plum",
+    draw: () => (
+      <>
+        {[
+          [62, 64, C.rose, -6],
+          [104, 38, C.must, 0],
+          [144, 72, C.sky, 6],
+          [86, 104, C.mint, -3],
+        ].map(([x, y, c, r], i) => (
+          <g key={i} transform={`rotate(${r} ${x} ${y})`}>
+            <path d={`M${x} ${(y as number) + 40}Q${(x as number) - 10} ${(y as number) + 90} ${(x as number) + 4} 220`} stroke={C.paper} strokeWidth="2" fill="none" opacity=".7" />
+            <ellipse cx={x as number} cy={y as number} rx="30" ry="38" fill={c as string} />
+            <path d={`M${(x as number) - 5} ${(y as number) + 37}h10l-5 7Z`} fill={c as string} />
+            <ellipse cx={(x as number) - 10} cy={(y as number) - 14} rx="6" ry="10" fill="#fff" opacity=".35" />
+          </g>
+        ))}
+      </>
+    ),
+  },
+  boxes: {
+    tone: "sand",
+    draw: () => (
+      <>
+        {[
+          [30, 130, 86, 70],
+          [110, 120, 70, 80],
+          [56, 62, 80, 68],
+        ].map(([x, y, w, h], i) => (
+          <g key={i}>
+            <rect x={x} y={y} width={w} height={h} fill="#C9A26B" />
+            <rect x={x} y={y} width={w} height="10" fill="#B08750" />
+            <rect x={(x as number) + (w as number) / 2 - 7} y={y} width="14" height={h} fill="#E3C99A" opacity=".8" />
+          </g>
+        ))}
+        <text x="96" y="104" {...txt(13, C.brick)}>FRAGILE</text>
+        <rect x="86" y="186" width="34" height="14" rx="3" fill={C.paper} opacity=".7" />
+      </>
+    ),
+  },
+  ring: {
+    tone: "plum",
+    draw: (v) => (
+      <>
+        <path d="M44 120H156V178Q156 190 144 190H56Q44 190 44 178Z" fill="#5C2A5A" />
+        <path d="M44 120L56 62H144L156 120Z" fill="#7A3A78" />
+        <ellipse cx="100" cy="122" rx="40" ry="10" fill="#3E1A3D" />
+        {v !== "empty" && (
+          <>
+            <ellipse cx="100" cy="112" rx="26" ry="20" fill="none" stroke={C.must} strokeWidth="7" />
+            <path d="M88 92l12-16 12 16-12 10Z" fill="#DDF3FF" stroke="#fff" strokeWidth="2" />
+            <path d="M126 64l4 8 8 4-8 4-4 8-4-8-8-4 8-4Z" fill="#fff" opacity=".85" />
+          </>
+        )}
+      </>
+    ),
+  },
+  countdown: {
+    tone: "night",
+    draw: (v) =>
+      v === "fireworks" ? (
+        <>
+          {[
+            [64, 40, C.rose],
+            [140, 20, C.must],
+            [110, 96, C.mint],
+          ].map(([x, y, c], i) => (
+            <g key={i} stroke={c as string} strokeWidth="4" strokeLinecap="round">
+              {Array.from({ length: 10 }, (_, k) => {
+                const a = (k / 10) * Math.PI * 2;
+                return <path key={k} d={`M${(x as number) + Math.cos(a) * 10} ${(y as number) + Math.sin(a) * 10}L${(x as number) + Math.cos(a) * 30} ${(y as number) + Math.sin(a) * 30}`} />;
+              })}
+            </g>
+          ))}
+          <path d="M0 186Q100 170 200 186V220H0Z" fill={ink} />
+        </>
+      ) : (
+        <>
+          <rect x="26" y="56" width="148" height="104" rx="10" fill={ink} />
+          <rect x="34" y="64" width="132" height="88" rx="4" fill="#232847" />
+          <text x="100" y="124" {...txt(40, C.must)}>11:59</text>
+          <rect x="88" y="160" width="24" height="16" fill={ink} />
+          <rect x="66" y="176" width="68" height="8" rx="4" fill={ink} />
+          <path d="M40 30l6 12M100 18v14M160 30l-6 12" stroke={C.paper} strokeWidth="4" strokeLinecap="round" opacity=".6" />
+        </>
+      ),
+  },
+  card: {
+    tone: "teal",
+    draw: (v) => (
+      <>
+        <path d="M100 40L30 60V200L100 186Z" fill="#E8DCC6" />
+        <path d="M100 40L170 60V200L100 186Z" fill={C.paper} />
+        <text x="135" y="88" {...txt(11, ink)}>{v === "leaving" ? "Good luck" : "Happy"}</text>
+        <text x="135" y="104" {...txt(13, C.rose)}>{v === "leaving" ? "JESS!" : "30th!"}</text>
+        {[124, 138, 152, 166].map((y, i) => (
+          <path key={y} d={`M${114 + (i % 2) * 6} ${y}q8-6 16 0t16 0`} stroke={ink} strokeWidth="2" fill="none" opacity=".45" />
+        ))}
+        <path d="M48 120q6-14 18-8q8-10 14 2" stroke={ink} strokeWidth="2" fill="none" opacity=".4" />
+      </>
+    ),
+  },
+  dark: {
+    tone: "night",
+    draw: () => (
+      <>
+        {[
+          [40, 200, -20],
+          [100, 210, 0],
+          [160, 200, 20],
+        ].map(([x, y, r], i) => (
+          <g key={i} transform={`rotate(${r} ${x} ${y})`}>
+            <path d={`M${x} ${y}L${(x as number) - 34} -20H${(x as number) + 34}Z`} fill="#FFF6D6" opacity=".16" />
+            <rect x={(x as number) - 7} y={(y as number) - 6} width="14" height="22" rx="3" fill={C.paper} />
+          </g>
+        ))}
+        <circle cx="100" cy="80" r="26" fill={C.paper} />
+        <circle cx="92" cy="76" r="4" fill={ink} /><circle cx="108" cy="76" r="4" fill={ink} />
+        <ellipse cx="100" cy="90" rx="5" ry="7" fill={ink} />
+      </>
+    ),
+  },
+  bath: {
+    tone: "sky",
+    draw: () => (
+      <>
+        <path d="M24 108H176V124Q176 172 132 178H68Q24 172 24 124Z" fill={C.paper} />
+        <rect x="18" y="100" width="164" height="14" rx="7" fill="#fff" />
+        <path d="M44 176l-6 18M156 176l6 18" stroke={C.must} strokeWidth="8" strokeLinecap="round" />
+        <path d="M150 100V62q0-14 14-14h6" stroke="#B9C2CC" strokeWidth="8" fill="none" strokeLinecap="round" />
+        <g transform="translate(78 78)">
+          <ellipse cx="14" cy="22" rx="20" ry="13" fill={C.must} />
+          <circle cx="24" cy="6" r="10" fill={C.must} />
+          <path d="M33 6l9 3-9 3Z" fill={C.tang} />
+          <circle cx="27" cy="3" r="2" fill={ink} />
+        </g>
       </>
     ),
   },

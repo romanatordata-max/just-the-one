@@ -7,7 +7,8 @@ A game by [David Roman](https://david-roman-portfolio.vercel.app).
 ## How it plays
 
 - Every party is a fresh shuffle: play as many as you like. Each night ends in a newspaper obituary you can share.
-- December is Dana's Christmas party (extra themed cards).
+- Each party is one occasion, with its own cards: Dana's 30th, her housewarming, Jess's leaving do or Dana and Leon's engagement all year, plus Christmas and New Year's Eve in December. The house on the title screen is decorated by month.
+- Rare surprises (about one run in thirty), a talking pet (about one in a hundred) and four ways to leave on your own terms.
 
 ## Develop
 
@@ -29,5 +30,6 @@ Vercel picks this up as a Vite project: build command `npm run build`, output di
 | `src/game/engine.ts` | phases, pacing, drift, card draw, endings |
 | `src/game/oracle.ts` | the very rare talking pet (about 1 run in 100) |
 | `src/game/obits.ts` | end-of-night obituaries and "survived by" lines |
-| `src/game/daily.ts` | date-based Christmas theme, share text |
+| `src/game/themes.ts` | the occasions, their names and which months they run |
+| `src/game/daily.ts` | share text |
 | `src/components/` | UI: game screens, card swiping, HUD, art, the house |
