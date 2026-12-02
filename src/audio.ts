@@ -64,6 +64,7 @@ class PartyAudio {
   private timer = 0;
   private ambient = 0;
   private playing = false;
+  private silent: HTMLAudioElement | null = null;
   muted = false;
 
   constructor() {
@@ -74,8 +75,51 @@ class PartyAudio {
     }
   }
 
+  /**
+   * iPhones treat Web Audio as "ambient" sound, which the ring/silent switch mutes. Asking for
+   * the playback session (Safari 16.4+), and on older versions playing a silent media element
+   * from a tap, moves us to the media channel so the game is heard like any video would be.
+   */
+  private claimMediaSession() {
+    try {
+      const nav = navigator as unknown as { audioSession?: { type: string } };
+      if (nav.audioSession) nav.audioSession.type = "playback";
+    } catch {
+      /* not supported */
+    }
+    if (this.silent) return;
+    try {
+      const rate = 8000;
+      const n = rate / 2;
+      const buf = new ArrayBuffer(44 + n * 2);
+      const v = new DataView(buf);
+      const str = (o: number, t: string) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      str(0, "RIFF");
+      v.setUint32(4, 36 + n * 2, true);
+      str(8, "WAVEfmt ");
+      v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true);
+      v.setUint16(22, 1, true);
+      v.setUint32(24, rate, true);
+      v.setUint32(28, rate * 2, true);
+      v.setUint16(32, 2, true);
+      v.setUint16(34, 16, true);
+      str(36, "data");
+      v.setUint32(40, n * 2, true);
+      const el = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+      el.loop = true;
+      el.setAttribute("playsinline", "");
+      el.volume = 0.01;
+      void el.play().catch(() => {});
+      this.silent = el;
+    } catch {
+      /* fine: desktop browsers don't need this */
+    }
+  }
+
   /** Call from a tap. Creates the audio graph the first time. */
   unlock() {
+    this.claimMediaSession();
     if (!this.ctx) {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AC) return;
@@ -113,11 +157,30 @@ class PartyAudio {
       this.crowd.gain.value = 0;
       this.buildCrowd();
 
+      // iOS can drop the context to "suspended" or "interrupted" (a call, the lock screen);
+      // any later tap brings it back
+      const wake = () => {
+        if (this.ctx && this.ctx.state !== "running" && !document.hidden) void this.ctx.resume();
+        if (this.silent && this.silent.paused && this.playing) void this.silent.play().catch(() => {});
+      };
+      window.addEventListener("pointerdown", wake, { passive: true });
+      window.addEventListener("touchend", wake, { passive: true });
+      window.addEventListener("keydown", wake);
+
       document.addEventListener("visibilitychange", () => {
         if (!this.ctx) return;
         if (document.hidden) void this.ctx.suspend();
         else if (this.playing) void this.ctx.resume();
       });
+    }
+    // a one-sample silent blip inside the tap: older iOS only unlocks audio this way
+    try {
+      const blip = this.ctx.createBufferSource();
+      blip.buffer = this.ctx.createBuffer(1, 1, 22050);
+      blip.connect(this.ctx.destination);
+      blip.start(0);
+    } catch {
+      /* fine */
     }
     void this.ctx.resume();
   }
@@ -213,6 +276,7 @@ class PartyAudio {
   private tick() {
     const ctx = this.ctx;
     if (!ctx || ctx.state !== "running") return;
+    if (this.next < ctx.currentTime - 0.2) this.next = ctx.currentTime + 0.05;
     while (this.next < ctx.currentTime + 0.12) {
       this.play(this.step, this.next);
       const sixteenth = 60 / this.groove.bpm / 4;
