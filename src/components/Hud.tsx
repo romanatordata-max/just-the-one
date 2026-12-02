@@ -41,10 +41,9 @@ interface MeterProps {
   value: number;
   dot: Dot;
   dir: Dir;
-  drift: 1 | -1;
 }
 
-function Meter({ stat, value, dot, dir, drift }: MeterProps) {
+function Meter({ stat, value, dot, dir }: MeterProps) {
   const meta = ENDS[stat];
   const v = Math.max(0, Math.min(100, Math.round(value)));
   const danger = v <= 15 ? "low" : v >= 85 ? "high" : "";
@@ -70,7 +69,7 @@ function Meter({ stat, value, dot, dir, drift }: MeterProps) {
       </span>
       <span className="meter-label">{meta.label}</span>
       <span className="track" aria-hidden="true">
-        <span className="knob" data-drift={drift > 0 ? "up" : "down"} style={{ left: `${v}%` }} />
+        <span className="knob" style={{ left: `${v}%` }} />
       </span>
     </div>
   );
@@ -80,14 +79,13 @@ interface HudProps {
   stats: Record<StatKey, number>;
   dots: Record<StatKey, Dot> | null;
   dirs: Record<StatKey, Dir> | null;
-  drift: Record<StatKey, 1 | -1>;
 }
 
-export function Hud({ stats, dots, dirs, drift }: HudProps) {
+export function Hud({ stats, dots, dirs }: HudProps) {
   return (
     <div className="hud" role="group" aria-label="Status meters. Either end of any meter ends the night.">
       {STATS.map((k) => (
-        <Meter key={k} stat={k} value={stats[k]} dot={dots ? dots[k] : null} dir={dirs ? dirs[k] : 0} drift={drift[k]} />
+        <Meter key={k} stat={k} value={stats[k]} dot={dots ? dots[k] : null} dir={dirs ? dirs[k] : 0} />
       ))}
     </div>
   );

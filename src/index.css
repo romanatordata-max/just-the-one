@@ -223,17 +223,6 @@ body {
   box-shadow: 0 0 0 2px var(--bg);
   transition: left 0.55s cubic-bezier(0.3, 1.35, 0.5, 1), background-color 0.2s, box-shadow 1.2s;
 }
-/* a small arrow shows which way the meter drifts if you leave it alone */
-.knob::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  margin-top: -3.5px;
-  border: 3.5px solid transparent;
-  opacity: 0.7;
-}
-.knob[data-drift="up"]::after { left: calc(100% + 3px); border-left-color: var(--paper); }
-.knob[data-drift="down"]::after { right: calc(100% + 3px); border-right-color: var(--paper); }
 .meter[data-danger] .knob { background: var(--rose); animation: throb 0.6s ease-in-out infinite alternate; }
 
 /* ───────────── clock + phase ───────────── */

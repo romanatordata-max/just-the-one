@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { choose, clockParts, directionOf, driftArrows, fmtClock, fmtDuration, newRun, phaseAt, PHASES, previewOf } from "../game/engine";
+import { choose, clockParts, directionOf, fmtClock, fmtDuration, newRun, phaseAt, PHASES, previewOf } from "../game/engine";
 import type { RunState } from "../game/engine";
 import { buildObit, ENDS } from "../game/obits";
 import { shareOut, shareText, themeFor, todayKey, visionLine } from "../game/daily";
@@ -512,7 +512,7 @@ export default function Game() {
 
         {screen !== "title" && (
           <div className="screen play" aria-hidden={screen === "over" || undefined}>
-            <Hud stats={run.stats} dots={dots} dirs={dirs} drift={driftArrows(run)} />
+            <Hud stats={run.stats} dots={dots} dirs={dirs} />
 
             <div className="clock-row">
               <div className="clock" role="timer" aria-label={`Time: ${fmtClock(run.minutes)}`}>
