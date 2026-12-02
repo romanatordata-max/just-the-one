@@ -152,6 +152,8 @@ export interface Card {
   when?: Cond;
   /** draw weight override */
   weight?: number;
+  /** this copy has its two choices swapped sides (set at draw time) */
+  mirrored?: boolean;
   who: string;
   kind: Kind;
   /** overrides the default tag text for the kind */

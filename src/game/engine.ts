@@ -199,7 +199,22 @@ function weightOf(c: Card): number {
   return c.starter ? 2.4 : 1;
 }
 
-function draw(
+/**
+ * Half the time a card is dealt with its choices swapped, so neither side is "the wild one"
+ * and swiping the same way every time is no better than not reading at all.
+ */
+function deal(card: Card, rng: Rng): Card {
+  return rng() < 0.5 ? { ...card, left: card.right, right: card.left, mirrored: !card.mirrored } : card;
+}
+
+const flip = (s: Side): Side => (s === "left" ? "right" : "left");
+
+function draw(run: DrawState, rng: Rng): { card: Card; used: string[]; pending: RunState["pending"]; oracle?: Prophecy } {
+  const d = drawRaw(run, rng);
+  return { ...d, card: deal(d.card, rng) };
+}
+
+function drawRaw(
   run: DrawState,
   rng: Rng,
 ): { card: Card; used: string[]; pending: RunState["pending"]; oracle?: Prophecy } {
@@ -304,7 +319,9 @@ export function choose(run: RunState, side: Side, rng: Rng = Math.random): RunSt
     note = side === "left" ? `${who} nods. It is written.` : `${who} sighs. It is written anyway.`;
   } else if (prophecy && run.card.id === prophecy.id) {
     // The foretold moment.
-    if (side === prophecy.side) {
+    // the prophecy names the choice, not the side, so undo any swap before comparing
+    const asWritten = run.card.mirrored ? flip(side) : side;
+    if (asWritten === prophecy.side) {
       flags = [...flags, "blessed"];
       note = "The prophecy is fulfilled. A great calm settles over you.";
     } else {
