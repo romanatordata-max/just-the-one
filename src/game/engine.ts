@@ -127,7 +127,7 @@ const ROOM_BIAS = [-0.5, 0, 0.5, 1, 0.5];
 /** Which way dignity is being dragged this turn, and how hard. */
 export function dignityPull(momentum: number, phase: Phase): number {
   const rowdy = rowdiness(momentum, phase);
-  const mag = Math.abs(rowdy) >= 2 ? 3 : 2;
+  const mag = Math.abs(rowdy) >= 2 ? 2 : 1;
   return rowdy > 0 ? -mag : mag;
 }
 
@@ -139,7 +139,7 @@ export function rowdiness(momentum: number, phase: Phase): number {
 /** Sobriety drift when you didn't drink: it creeps back, unless a rowdy room keeps topping up your cup. */
 function soberDrift(momentum: number, phase: Phase): number {
   const r = rowdiness(momentum, phase);
-  return r >= TOP_UP_AT ? -2 : r >= 1 ? 1 : 3;
+  return r >= TOP_UP_AT ? -2 : r >= 1 ? 0 : 3;
 }
 
 /** Anxiety drift: the room gets to you, unless you're drunk enough not to notice. */
@@ -149,7 +149,7 @@ function anxietyDrift(sobriety: number, phase: Phase): number {
   return phase >= 3 ? 3 : 2;
 }
 
-export const TOP_UP_AT = 2;
+export const TOP_UP_AT = 1.5;
 export const COURAGE_AT = 35;
 
 /**

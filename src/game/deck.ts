@@ -71,7 +71,7 @@ export const DECK: Card[] = [
   },
   {
     id: "pooldrink", pool: 0, who: "A stranger", kind: "guest", art: P("pool"),
-    text: "A stranger hands you a drink he made himself. It’s the color of a swimming pool.",
+    text: "A stranger hands you a drink he made himself. It’s the colour of a swimming pool.",
     left: { label: "Drink the pool", fx: f(-21, 7, -7, -5) },
     right: { label: "“Just water for now.”", fx: f(5, -7, 0, 6) },
   },
@@ -104,7 +104,7 @@ export const DECK: Card[] = [
   {
     id: "kyle", pool: 1, starter: true, who: "Kyle", kind: "guest", art: P("kyle"),
     text: "A man named Kyle is lining up shots on a cutting board. “You in?” He has already poured yours.",
-    left: { label: "“I’m in.”", fx: f(-25, 12, -6, -6), flag: "kyle", then: [then("kyle_buddy", 3, 5)] },
+    left: { label: "“I’m in.”", fx: f(-20, 12, -6, -6), flag: "kyle", then: [then("kyle_buddy", 3, 5)] },
     right: { label: "“I’m pacing myself.”", fx: f(4, -9, 0, 8), then: [then("kyle_chant", 2, 4)] },
   },
   {
@@ -490,7 +490,7 @@ export const DECK: Card[] = [
   {
     id: "kyle_buddy", pool: "arc", who: "Kyle", kind: "guest", art: P("kyle", { prop: "bottle" }),
     text: "“SHOT BUDDY!” Kyle is back. The bottle has no label. He says a guy at his gym makes it.",
-    left: { label: "Honour the bond", fx: f(-28, 10, -9, 0), then: [then("kyle_cry", 4, 7)] },
+    left: { label: "Honour the bond", fx: f(-22, 10, -9, 0), then: [then("kyle_cry", 4, 7)] },
     right: { label: "Pour it in a plant when he blinks", fx: f(3, -4, 5, -6), then: [then("kyle_cry", 4, 7)] },
   },
   {
@@ -585,7 +585,7 @@ export const DECK: Card[] = [
   {
     id: "atoms", pool: 3, who: "A man on the stairs", kind: "guest", art: P("blanket", { mood: "smile" }),
     text: "A man on the stairs asks if you ever think about how we’re all just, like, atoms. He has been crying a little.",
-    left: { label: "“Constantly.” Sit down.", fx: f(-4, -5, -14, -6) },
+    left: { label: "“Constantly.” Sit down.", fx: f(0, -5, -14, -6) },
     right: { label: "“I’m mostly snacks right now.”", fx: f(0, 7, 4, 4) },
   },
   {
@@ -969,8 +969,8 @@ export const DECK: Card[] = [
   {
     id: "hw_shoes", pool: 0, theme: "housewarming", who: "The new carpet", kind: "scene", art: S("sock", undefined, "sand"),
     text: "The new carpet is cream. Dana asks everyone to take their shoes off, then looks at you specifically.",
-    left: { label: "Shoes off. Socks on show.", fx: f(0, -5, 4, 6) },
-    right: { label: "Hover on the doormat all night", fx: f(0, 6, -4, -6) },
+    left: { label: "Shoes off. Socks on show.", fx: f(0, 5, -4, -6) },
+    right: { label: "Hover on the doormat all night", fx: f(0, -6, 5, 6) },
   },
   {
     id: "hw_boxes", pool: 1, theme: "housewarming", who: "A box marked FRAGILE", kind: "scene", art: S("boxes"),
@@ -993,7 +993,7 @@ export const DECK: Card[] = [
   {
     id: "hw_paint", pool: 2, theme: "housewarming", who: "The paint samples", kind: "scene", art: S("door", undefined, "mint"),
     text: "Someone has found the paint samples on the wall and is ranking them out loud. They hate “Elephant’s Breath”.",
-    left: { label: "Defend Elephant’s Breath", fx: f(0, 8, 6, -8) },
+    left: { label: "Defend Elephant’s Breath", fx: f(0, -6, 5, 4) },
     right: { label: "Add a sample of your own in Sharpie", fx: f(0, 10, -6, -12) },
   },
   {
@@ -1181,7 +1181,7 @@ export const DECK: Card[] = [
     id: "nye_sunrise", pool: 4, theme: "nye", who: "Outside", kind: "scene", art: S("sunrise", undefined, "rose"),
     text: "The first sunrise of the year. Someone says “new year, new me” with their face in a bowl of crisps.",
     left: { label: "“New year, new me.” Join the crisps.", fx: f(4, 6, -8, -6) },
-    right: { label: "Go for a brisk walk, as a statement", fx: f(7, 6, 6, 8) },
+    right: { label: "Go for a brisk walk, as a statement", fx: f(7, -4, 6, 8) },
   },
   {
     id: "nye_read", pool: "arc", minPhase: 3, theme: "nye", who: "Dana", kind: "host", art: P("dana", { mood: "grin", prop: "phone" }),
@@ -1220,7 +1220,7 @@ export const DECK: Card[] = [
   {
     id: "phone_ring", pool: "arc", who: "The fridge", kind: "scene", art: S("fridge", undefined, "rose"),
     text: "Someone rings your phone. Your ringtone starts playing from inside the fridge. It’s a song you would never admit to liking.",
-    left: { label: "Retrieve it with dignity", fx: f(0, -5, 7, -6) },
+    left: { label: "Retrieve it with dignity", fx: f(0, -5, 7, 4) },
     right: { label: "Let it ring out. Deny everything.", fx: f(0, 8, -4, -8) },
   },
   {
@@ -1308,7 +1308,7 @@ export const DECK: Card[] = [
     id: "dawn_milk", pool: 4, who: "The milkman", kind: "guest", art: P("nice", { mood: "smile" }),
     text: "There’s a milkman outside. You didn’t know there were still milkmen. He nods at you like he knows.",
     left: { label: "Nod back", fx: f(0, 6, -5, 4) },
-    right: { label: "Buy a pint off him", fx: f(5, 8, -4, -4) },
+    right: { label: "Buy a pint off him", fx: f(5, -4, -4, 6) },
   },
   {
     id: "dawn_shower", pool: 4, who: "The bathroom", kind: "scene", art: S("bath", undefined, "sky"),
@@ -1337,8 +1337,8 @@ export const DECK: Card[] = [
   {
     id: "dawn_parcel", pool: 4, who: "The postman", kind: "guest", art: P("vest", { mood: "smile" }),
     text: "The postman has a parcel for Dana. You sign for it, as Dana.",
-    left: { label: "Sign with a flourish", fx: f(0, 8, 5, -6) },
-    right: { label: "Sign it “Dave”", fx: f(0, 6, -4, -6), flag: "dave" },
+    left: { label: "Sign with a flourish", fx: f(0, 4, 6, 2) },
+    right: { label: "Sign it “Dave”", fx: f(0, 10, -6, -10), flag: "dave" },
   },
   {
     id: "dawn_blanket", pool: 4, who: "The sofa", kind: "scene", art: S("couch", undefined, "sky"),
@@ -1434,7 +1434,7 @@ export const DECK: Card[] = [
     id: "st_laugh", pool: "any", when: { state: "anxiety-high" }, who: "The room", kind: "scene", tag: "Spiralling", art: S("crowd", undefined, "brick"),
     text: "Everyone is laughing and you’re sure it’s at you. It isn’t. It almost certainly isn’t.",
     left: { label: "Join in the laughing", fx: f(0, 6, -14, -4) },
-    right: { label: "Go and stand in the garden", fx: f(4, -6, -8, 4) },
+    right: { label: "Ask everyone what’s so funny", fx: f(0, -6, 8, -4) },
   },
   {
     id: "st_sorry", pool: "any", when: { state: "anxiety-high" }, who: "Your phone", kind: "phone", tag: "Spiralling", art: S("phone", "dots", "brick"),
