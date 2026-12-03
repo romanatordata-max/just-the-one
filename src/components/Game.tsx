@@ -256,7 +256,7 @@ interface TitleProps {
   best: number;
   onStart: () => void;
   onBook: () => void;
-  onSetup: () => void;
+  onProfile: (p: Profile) => void;
   profile: Profile | null;
 }
 
@@ -289,40 +289,70 @@ function castObit<T extends { headline: string; body: string; survivedBy: string
   return { ...o, headline: castText(o.headline, cast), body: castText(o.body, cast), survivedBy: castText(o.survivedBy, cast), cause: castText(o.cause, cast) };
 }
 
-function Setup({ initial, onDone, onBack }: { initial: Profile | null; onDone: (p: Profile) => void; onBack?: () => void }) {
-  const [you, setYou] = useState<Pronoun | null>(initial?.you ?? null);
-  const [into, setInto] = useState<Into>(initial?.into ?? "anyone");
+/** How long a picked answer shows its tick before moving on. */
+const CONFIRM_MS = 650;
+
+/** The two questions, one after the other, in a small sheet over the home screen. */
+function AskSheet({ initial, onDone, onCancel }: { initial: Profile | null; onDone: (p: Profile) => void; onCancel: () => void }) {
+  const [step, setStep] = useState<0 | 1>(0);
+  const [you, setYou] = useState<Pronoun | null>(null);
+  const [into, setInto] = useState<Into | null>(null);
+  const [closing, setClosing] = useState(false);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  const busy = step === 0 ? you !== null : into !== null;
+
+  const pickYou = (k: Pronoun) => {
+    if (busy) return;
+    setYou(k);
+    audio.swipe();
+    timers.current.push(window.setTimeout(() => setStep(1), CONFIRM_MS));
+  };
+  const pickInto = (k: Into) => {
+    if (busy || !you) return;
+    setInto(k);
+    audio.swipe();
+    timers.current.push(
+      window.setTimeout(() => setClosing(true), CONFIRM_MS),
+      window.setTimeout(() => onDone({ you, into: k }), CONFIRM_MS + 260),
+    );
+  };
+
+  const q =
+    step === 0
+      ? { title: "Who’s going to Dana’s?", keys: ["her", "him", "them"] as const, labels: YOU_LABEL as Record<string, string>, picked: you, pick: pickYou as (k: string) => void, current: initial?.you }
+      : { title: "And you’re into…", keys: ["men", "women", "anyone"] as const, labels: INTO_LABEL as Record<string, string>, picked: into, pick: pickInto as (k: string) => void, current: initial?.into };
+
   return (
-    <div className="screen setup">
-      {onBack && (
-        <button type="button" className="book-back" onClick={onBack} aria-label="Back">
-          ←
+    <div className="ask" data-closing={closing || undefined} onClick={(e) => e.target === e.currentTarget && !busy && onCancel()}>
+      <div className="ask-sheet" role="dialog" aria-modal="true" aria-labelledby="ask-q">
+        <button type="button" className="ask-x" onClick={onCancel} aria-label="Close">
+          ×
         </button>
-      )}
-      <div className="setup-q">
-        <h2>Who’s going to Dana’s?</h2>
-        <div className="setup-opts" role="radiogroup" aria-label="Who's going to Dana's?">
-          {(["her", "him", "them"] as Pronoun[]).map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={you === k} data-on={you === k || undefined} onClick={() => setYou(k)}>
-              {YOU_LABEL[k]}
-            </button>
-          ))}
+        <p className="ask-step">{step + 1} of 2</p>
+        <div className="ask-body" key={step}>
+          <h2 id="ask-q">{q.title}</h2>
+          <div className="ask-opts" role="radiogroup" aria-labelledby="ask-q">
+            {q.keys.map((k, i) => (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={q.picked === k}
+                data-on={q.picked === k || undefined}
+                data-off={(q.picked !== null && q.picked !== k) || undefined}
+                data-was={(q.picked === null && q.current === k) || undefined}
+                style={{ animationDelay: `${i * 0.35}s` }}
+                onClick={() => q.pick(k)}
+              >
+                {q.labels[k]}
+                {q.picked === k && <span className="ask-tick" aria-hidden="true">✓</span>}
+              </button>
+            ))}
+          </div>
+          <p className="ask-note">{step === 0 ? "Your crowd at the party follows who you are." : "You can change these any time from the home screen."}</p>
         </div>
       </div>
-      <div className="setup-q">
-        <h2>And you’re into…</h2>
-        <div className="setup-opts" role="radiogroup" aria-label="And you're into">
-          {(["men", "women", "anyone"] as Into[]).map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={into === k} data-on={into === k || undefined} onClick={() => setInto(k)}>
-              {INTO_LABEL[k]}
-            </button>
-          ))}
-        </div>
-        <p className="setup-note">Your crowd at the party follows who you are. You can change this any time.</p>
-      </div>
-      <button type="button" className="cta" disabled={!you} onClick={() => you && onDone({ you, into })}>
-        {initial ? "Save" : "Let’s go"}
-      </button>
     </div>
   );
 }
@@ -373,18 +403,24 @@ function Scrapbook({ onClose }: { onClose: () => void }) {
 const DOOR_MS = 750;
 const FADE_MS = 900;
 
-function Title({ month, best, onStart, onBook, onSetup, profile }: TitleProps) {
+function Title({ month, best, onStart, onBook, onProfile, profile }: TitleProps) {
   const [phase, setPhase] = useState<"idle" | "door" | "fade">("idle");
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
 
+  const [asking, setAsking] = useState<null | "first" | "edit">(null);
+
   const go = () => {
-    if (phase !== "idle") return;
+    if (phase !== "idle" || asking) return;
     audio.unlock();
     if (!profile) {
-      onSetup();
+      setAsking("first");
       return;
     }
+    openDoor();
+  };
+
+  const openDoor = () => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       onStart();
       return;
@@ -397,7 +433,7 @@ function Title({ month, best, onStart, onBook, onSetup, profile }: TitleProps) {
   };
 
   return (
-    <div className="screen title" data-leaving={phase === "fade" || undefined}>
+    <div className="screen title" data-leaving={phase === "fade" || undefined} data-asking={asking || undefined}>
       <SoundToggle />
       <p className="eyebrow">A house party survival game</p>
       <h1 className="logo">
@@ -435,7 +471,7 @@ function Title({ month, best, onStart, onBook, onSetup, profile }: TitleProps) {
             Scrapbook · {found(loadBook())}/{total}
           </button>
           {profile && (
-            <button type="button" className="book-link" onClick={onSetup}>
+            <button type="button" className="book-link" onClick={() => setAsking("edit")}>
               Playing as {YOU_LABEL[profile.you]}
             </button>
           )}
@@ -444,6 +480,18 @@ function Title({ month, best, onStart, onBook, onSetup, profile }: TitleProps) {
           A game by David Roman
         </a>
       </div>
+      {asking && (
+        <AskSheet
+          initial={profile}
+          onCancel={() => setAsking(null)}
+          onDone={(p) => {
+            const first = asking === "first";
+            onProfile(p);
+            setAsking(null);
+            if (first) openDoor();
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -563,7 +611,7 @@ function Over({ run, best, priorBest, priorScore, finds, onAgain, onMenu }: Over
 
 /* ───────────── the game ───────────── */
 
-type Screen = "title" | "play" | "over" | "book" | "setup" | "setup-first";
+type Screen = "title" | "play" | "over" | "book";
 
 export default function Game() {
   const [screen, setScreen] = useState<Screen>("title");
@@ -729,19 +777,10 @@ export default function Game() {
             profile={profile}
             onStart={start}
             onBook={() => setScreen("book")}
-            onSetup={() => setScreen(profile ? "setup" : "setup-first")}
-          />
-        )}
-        {(screen === "setup" || screen === "setup-first") && (
-          <Setup
-            initial={profile}
-            onBack={screen === "setup" ? () => setScreen("title") : undefined}
-            onDone={(p) => {
+            onProfile={(p) => {
               saveProfile(p);
               setProfile(p);
               track("profile_set", { you: p.you, into: p.into });
-              if (screen === "setup-first") start();
-              else setScreen("title");
             }}
           />
         )}

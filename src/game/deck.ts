@@ -16,7 +16,7 @@ const then = (id: string, min: number, max: number): Followup => ({ id, wait: [m
 export const DECK: Card[] = [
   /* ───────────── 9 PM · POLITE WARMUP ───────────── */
   {
-    id: "arrive", pool: 0, who: "The doorstep", kind: "scene", art: S("door"),
+    id: "arrive", pool: 0, when: { maxMinutes: 30 }, who: "The doorstep", kind: "scene", art: S("door"),
     text: "You’re the third person here. The other two are the host’s parents.",
     left: { label: "Offer to help set up", fx: f(3, -5, 3, 8) },
     right: { label: "Make yourself a strong one", fx: f(-17, 0, -12, -4) },
