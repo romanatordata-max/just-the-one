@@ -85,6 +85,8 @@ body {
 .phone[data-phase="2"] { --bg: #33112c; --accent: #ff7fab; }
 .phone[data-phase="3"] { --bg: #131910; --accent: #c8f05a; }
 .phone[data-phase="4"] { --bg: #2c1a22; --accent: #ffb27a; }
+.phone[data-phase="5"] { --bg: #2a2117; --accent: #ffd86b; }
+.phone[data-phase="6"] { --bg: #18242c; --accent: #9fd8ff; }
 
 /* a vision: the prompt glows gold */
 .prompt[data-vision] .prompt-text { color: #ffe7a3; text-shadow: 0 0 18px rgba(255, 216, 107, 0.35); }

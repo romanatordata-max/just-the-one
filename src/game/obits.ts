@@ -122,7 +122,11 @@ const SPECIAL: Record<SpecialEnd, Template & { cause: string }> = {
     cause: "Outlasted the party",
     art: { s: "sunrise", tone: "tang" },
     body: (t, has) =>
-      `At ${t}, with the host asleep and the birds in full voice, you stepped out of the front door as the last guest standing. You walked home slowly, blinking at the daylight like something newly hatched.${
+      `${
+        has("lateleave")
+          ? `At ${t}, long after the sun came up and some time after the fry-up, you finally thanked the host and walked home in broad daylight, past people out buying newspapers.`
+          : `At ${t}, with the host asleep and the birds in full voice, you stepped out of the front door as the last guest standing. You walked home slowly, blinking at the daylight like something newly hatched.`
+      }${
         has("blessed") ? " An animal, somewhere, approved." : ""
       } Nobody will ever know how you did it, least of all you.`,
   },

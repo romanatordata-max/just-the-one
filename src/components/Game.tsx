@@ -289,6 +289,9 @@ function castObit<T extends { headline: string; body: string; survivedBy: string
   return { ...o, headline: castText(o.headline, cast), body: castText(o.body, cast), survivedBy: castText(o.survivedBy, cast), cause: castText(o.cause, cast) };
 }
 
+/** How long a phase banner stays up (matches its CSS animation). */
+const BANNER_MS = 6600;
+
 /** How long a picked answer shows its tick before moving on. */
 const CONFIRM_MS = 650;
 
@@ -628,6 +631,12 @@ export default function Game() {
   const [howto, setHowto] = useState(false);
   const [banner, setBanner] = useState<{ title: string; line: string; key: string } | null>(null);
   const openingBanner = useRef<{ title: string; line: string; key: string } | null>(null);
+  // A banner plays once, then it's gone: it must never come back on a later turn.
+  useEffect(() => {
+    if (!banner) return;
+    const t = window.setTimeout(() => setBanner((cur) => (cur?.key === banner.key ? null : cur)), BANNER_MS);
+    return () => window.clearTimeout(t);
+  }, [banner]);
   const runRef = useRef(run);
   const rngRef = useRef<() => number>(Math.random);
 

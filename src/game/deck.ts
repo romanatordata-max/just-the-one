@@ -556,7 +556,7 @@ export const DECK: Card[] = [
     right: { label: "Future you can deal with it", fx: f(-5, 5, -9, -4), flag: "nokeys", then: [then("keys_found", 8, 12)] },
   },
   {
-    id: "uber_check", pool: 1, starter: true, who: "Your phone", kind: "phone", art: S("phone", "x1.2"),
+    id: "uber_check", pool: 1, when: { maxMinutes: 170 }, starter: true, who: "Your phone", kind: "phone", art: S("phone", "x1.2"),
     text: "You check ride prices home, “just to know.” 1.2×. Perfectly reasonable. You close the app.",
     left: { label: "Book it for midnight", fx: f(4, -7, -6, 8), then: [then("uber_mid", 3, 5)] },
     right: { label: "Prices only go down", fx: f(-4, 5, -4, 0), flag: "surge", then: [then("uber_mid", 3, 5)] },
@@ -589,7 +589,7 @@ export const DECK: Card[] = [
     right: { label: "“I’m mostly snacks right now.”", fx: f(0, 7, 4, 4) },
   },
   {
-    id: "magnets", pool: 3, who: "The fridge", kind: "scene", art: S("fridge", "magnets", "night"),
+    id: "magnets", pool: 3, when: { maxMinutes: 539 }, who: "The fridge", kind: "scene", art: S("fridge", "magnets", "night"),
     text: "You’ve arranged the fridge magnets into a sentence. It’s a strong sentence. Dana will see it in the morning.",
     left: { label: "Leave it as a gift", fx: f(0, 10, -6, -12), flag: "magnets" },
     right: { label: "Scramble it back", fx: f(3, -5, 5, 8) },
@@ -627,7 +627,7 @@ export const DECK: Card[] = [
     right: { label: "Eat straight from the pan", fx: f(5, 7, -4, -12) },
   },
   {
-    id: "firstbus", pool: 4, who: "Your phone", kind: "phone", art: S("phone", "bus"),
+    id: "firstbus", pool: 4, when: { maxMinutes: 600 }, who: "Your phone", kind: "phone", art: S("phone", "bus"),
     text: "The first bus is in nine minutes. The stop is eleven minutes away. You have one shoe, possibly.",
     left: { label: "Run for it", fx: f(5, -7, 12, 4) },
     right: { label: "There will be other buses", fx: f(-4, 5, -9, -6) },
@@ -651,7 +651,7 @@ export const DECK: Card[] = [
     right: { label: "Volunteer to take it", fx: f(0, -7, 4, 8) },
   },
   {
-    id: "recycling", pool: 4, who: "The recycling", kind: "scene", art: S("bottles", "empty"),
+    id: "recycling", pool: 4, when: { maxMinutes: 595 }, who: "The recycling", kind: "scene", art: S("bottles", "empty"),
     text: "The recycling is full of bottles. The bin men come at seven. The bin is very, very loud.",
     left: { label: "Carry it out like a hero", fx: f(4, 5, 7, 12) },
     right: { label: "Finish the dregs first", fx: f(-12, 5, -4, -12) },
@@ -675,7 +675,7 @@ export const DECK: Card[] = [
     right: { label: "Irish coffee. It’s basically breakfast.", fx: f(-12, 7, -6, -6) },
   },
   {
-    id: "doorstep", pool: 4, who: "A stranger", kind: "guest", art: P("nice", { mood: "o" }),
+    id: "doorstep", pool: 4, when: { maxMinutes: 630 }, who: "A stranger", kind: "guest", art: P("nice", { mood: "o" }),
     text: "You and a stranger are watching the sunrise from the front step. One of you says “wow” every ninety seconds.",
     left: { label: "Say “wow.” Share their warm can.", fx: f(-8, -4, -12, 0) },
     right: { label: "Ask their name, finally", fx: f(3, 7, 5, 6) },
@@ -688,7 +688,7 @@ export const DECK: Card[] = [
   },
   {
     id: "laststand", pool: 4, who: "The front door", kind: "scene", art: S("sunrise", undefined, "tang"),
-    when: { minMinutes: 570 }, weight: 3,
+    when: { maxMinutes: 720, minMinutes: 570 }, weight: 3,
     text: "The sun is fully up. Dana is asleep. Kyle is asleep. You are the last one standing.",
     left: { label: "Walk home into the sunrise", fx: f(5, 10, -10, 5), end: "dawn" },
     right: { label: "Make breakfast for no one", fx: f(4, -5, 5, -6) },
@@ -872,7 +872,7 @@ export const DECK: Card[] = [
     right: { label: "“I’m in consulting.” Refill her glass.", fx: f(-6, 7, -6, -4) },
   },
   {
-    id: "xmas_carols", pool: 3, theme: "xmas", who: "The front door", kind: "scene", art: S("door", "carols", "night"),
+    id: "xmas_carols", pool: 3, when: { maxMinutes: 539 }, theme: "xmas", who: "The front door", kind: "scene", art: S("door", "carols", "night"),
     text: "Six of you have decided to go carolling. It’s three in the morning. You know half of one carol.",
     left: { label: "Lead with confidence", fx: f(-5, 10, -9, -12) },
     right: { label: "Talk them down from it", fx: f(4, -5, 5, 10) },
@@ -1009,7 +1009,7 @@ export const DECK: Card[] = [
     right: { label: "Step over them like a hero", fx: f(0, 7, 4, 6) },
   },
   {
-    id: "hw_flatpack", pool: 4, theme: "housewarming", who: "The wardrobe", kind: "scene", art: S("boxes", undefined, "tang"),
+    id: "hw_flatpack", pool: 4, when: { maxMinutes: 660 }, theme: "housewarming", who: "The wardrobe", kind: "scene", art: S("boxes", undefined, "tang"),
     text: "At sunrise someone decides to build Dana’s wardrobe. There are 214 screws and one Allen key.",
     left: { label: "Hold the instructions", fx: f(4, -5, 6, 6) },
     right: { label: "Lead the build", fx: f(0, 12, 7, -6) },
@@ -1178,7 +1178,7 @@ export const DECK: Card[] = [
     right: { label: "Point out it’s 3 AM", fx: f(0, -7, 4, 6) },
   },
   {
-    id: "nye_sunrise", pool: 4, theme: "nye", who: "Outside", kind: "scene", art: S("sunrise", undefined, "rose"),
+    id: "nye_sunrise", pool: 4, when: { maxMinutes: 690 }, theme: "nye", who: "Outside", kind: "scene", art: S("sunrise", undefined, "rose"),
     text: "The first sunrise of the year. Someone says “new year, new me” with their face in a bowl of crisps.",
     left: { label: "“New year, new me.” Join the crisps.", fx: f(4, 6, -8, -6) },
     right: { label: "Go for a brisk walk, as a statement", fx: f(7, -4, 6, 8) },
@@ -1255,7 +1255,7 @@ export const DECK: Card[] = [
     id: "nb_return", pool: "arc", minPhase: 3, who: "The neighbour", kind: "guest", tag: "Not a guest", art: P("neighbor"),
     text: "The neighbour is back. He’s in a dressing gown now, holding a printout of the local noise regulations.",
     left: { label: "Read the regulations with him", fx: f(3, -6, -6, 8) },
-    right: { label: "Invite him in. It’s 3 AM.", fx: f(-6, 10, 4, -8), flag: "neighbourin" },
+    right: { label: "Invite him in. It’s late.", fx: f(-6, 10, 4, -8), flag: "neighbourin" },
   },
   {
     id: "nb_dj", pool: 4, who: "The neighbour", kind: "guest", tag: "Guest now", art: P("neighbor", { mood: "grin", brows: "up" }),
@@ -1273,7 +1273,7 @@ export const DECK: Card[] = [
     right: { label: "Treat him like anyone else", fx: f(0, 10, -4, 6) },
   },
   {
-    id: "rare_powercut", pool: "any", weight: 0.012, who: "The fuse box", kind: "scene", tag: "Rare", art: S("dark"),
+    id: "rare_powercut", pool: "any", when: { maxMinutes: 539 }, weight: 0.012, who: "The fuse box", kind: "scene", tag: "Rare", art: S("dark"),
     text: "The power goes out. The music stops. Thirty phone torches come on at once, all pointing at you.",
     left: { label: "Tell a ghost story", fx: f(0, 10, -6, -6) },
     right: { label: "Find the fuse box", fx: f(4, -4, 6, 10) },
@@ -1305,13 +1305,13 @@ export const DECK: Card[] = [
 
   /* ═════════════ MORE DAWN ═════════════ */
   {
-    id: "dawn_milk", pool: 4, who: "The milkman", kind: "guest", art: P("nice", { mood: "smile" }),
+    id: "dawn_milk", pool: 4, when: { maxMinutes: 660 }, who: "The milkman", kind: "guest", art: P("nice", { mood: "smile" }),
     text: "There’s a milkman outside. You didn’t know there were still milkmen. He nods at you like he knows.",
     left: { label: "Nod back", fx: f(0, 6, -5, 4) },
     right: { label: "Buy a pint off him", fx: f(5, -4, -4, 6) },
   },
   {
-    id: "dawn_shower", pool: 4, who: "The bathroom", kind: "scene", art: S("bath", undefined, "sky"),
+    id: "dawn_shower", pool: 4, when: { maxMinutes: 590 }, who: "The bathroom", kind: "scene", art: S("bath", undefined, "sky"),
     text: "Someone is singing in the shower. It’s 6 AM and it isn’t their house.",
     left: { label: "Join in from the landing", fx: f(0, 8, -6, -8) },
     right: { label: "Knock and ask for a towel", fx: f(0, -5, 4, 6) },
@@ -1329,7 +1329,7 @@ export const DECK: Card[] = [
     right: { label: "Photo for the group chat", fx: f(0, 8, 4, -10) },
   },
   {
-    id: "dawn_kebab", pool: 4, who: "The kitchen", kind: "scene", art: S("pizza", undefined, "tang"),
+    id: "dawn_kebab", pool: 4, when: { maxMinutes: 590 }, who: "The kitchen", kind: "scene", art: S("pizza", undefined, "tang"),
     text: "Someone has come back with a kebab. It’s half six in the morning. Where is open?",
     left: { label: "Ask no questions. Eat.", fx: f(7, 4, -8, -8) },
     right: { label: "Ask questions", fx: f(0, -4, 6, 4) },
@@ -1408,7 +1408,7 @@ export const DECK: Card[] = [
   },
   {
     id: "st_shades", pool: "any", when: { state: "cool-high" }, who: "Your sunglasses", kind: "brain", tag: "Insufferably cool", art: S("brain", "shades", "teal"),
-    text: "You’re wearing sunglasses indoors. It’s after midnight. You can no longer find the dip.",
+    text: "You’re wearing sunglasses indoors. It’s dark in here. You can no longer find the dip.",
     left: { label: "Take them off. Find the dip.", fx: f(0, -14, 4, 4) },
     right: { label: "Feel around for the dip", fx: f(0, 6, -4, -6) },
   },
@@ -1438,7 +1438,7 @@ export const DECK: Card[] = [
   },
   {
     id: "st_sorry", pool: "any", when: { state: "anxiety-high" }, who: "Your phone", kind: "phone", tag: "Spiralling", art: S("phone", "dots", "brick"),
-    text: "You’ve drafted a text apologising for something you said at 10 PM. Nobody remembers what you said at 10 PM.",
+    text: "You’ve drafted a text apologising for something you said earlier. Nobody remembers what you said earlier.",
     left: { label: "Delete it. Breathe.", fx: f(0, 4, -14, 4) },
     right: { label: "Send it", fx: f(0, -6, 4, -8) },
   },
@@ -1462,7 +1462,7 @@ export const DECK: Card[] = [
   },
   {
     id: "st_wipe", pool: "any", when: { state: "dignity-high" }, who: "The kitchen counter", kind: "scene", tag: "Uptight", art: S("plates", undefined, "cobalt"),
-    text: "You’re wiping down the kitchen counter. It’s 1 AM. It isn’t your kitchen.",
+    text: "You’re wiping down the kitchen counter. Nobody asked. It isn’t your kitchen.",
     left: { label: "Put the cloth down and dance", fx: f(-4, 6, -6, -14) },
     right: { label: "Do the hob as well", fx: f(2, -6, 4, 4) },
   },
@@ -1565,6 +1565,164 @@ export const DECK: Card[] = [
     text: "A stranger tells you your outfit is “giving”. They don’t say what it’s giving. You don’t ask.",
     left: { label: "“Thank you. It is.”", fx: f(0, 10, -4, -4) },
     right: { label: "Ask what it’s giving", fx: f(0, -6, 6, 4) },
+  },
+
+  /* ═════════════ 6 AM · DAWN PATROL, MORE ═════════════ */
+  {
+    id: "dawn_birds", pool: 4, when: { maxMinutes: 630 }, who: "The garden", kind: "scene", art: S("sunrise", undefined, "sky"),
+    text: "The dawn chorus has started. One bird in particular seems to have a personal problem with you.",
+    left: { label: "Shout back at the bird", fx: f(0, 6, -4, -8) },
+    right: { label: "Close the window. Respect the bird.", fx: f(2, -4, 4, 4) },
+  },
+  {
+    id: "dawn_curtains", pool: 4, who: "Dana", kind: "host", art: P("dana", { mood: "flat", prop: "gown" }),
+    text: "Dana opens the curtains. The light comes in like a police raid. Everyone hisses.",
+    left: { label: "Hiss the loudest", fx: f(0, 6, -4, -6) },
+    right: { label: "Help her open the rest", fx: f(3, -4, 2, 6) },
+  },
+  {
+    id: "dawn_toast", pool: 4, who: "The toaster", kind: "scene", art: S("toaster", undefined, "sand"),
+    text: "There are two slices of bread left and six of you. The toaster knows. The toaster has always known.",
+    left: { label: "Toast them both. For yourself.", fx: f(4, 4, 4, -8) },
+    right: { label: "Cut them into soldiers. Share.", fx: f(2, -2, -4, 6) },
+  },
+  {
+    id: "dawn_jog", pool: 4, when: { minMinutes: 570 }, who: "Outside", kind: "guest", art: P("nice", { mood: "smile" }),
+    text: "A jogger runs past the front window and waves at you. They have been up for one hour. You have been up for twenty-two.",
+    left: { label: "Wave back, like a fellow athlete", fx: f(0, 6, -4, -4) },
+    right: { label: "Draw the curtains on them", fx: f(0, -4, 4, 2) },
+  },
+  {
+    id: "dawn_shoes", pool: 4, who: "The hall", kind: "scene", art: S("sock", undefined, "sky"),
+    text: "The shoe pile in the hall has become a sort of lucky dip. Someone has gone home in your left trainer.",
+    left: { label: "Take whatever fits", fx: f(0, -4, -6, -6) },
+    right: { label: "Start a proper search", fx: f(2, -4, 6, 6) },
+  },
+  {
+    id: "dawn_group", pool: 4, who: "Your phone", kind: "phone", art: S("phone", "dots"),
+    text: "The group chat is waking up. Someone who went home at midnight wants “a full debrief”.",
+    left: { label: "Send them every detail", fx: f(0, 6, -4, -8) },
+    right: { label: "“You had to be there.”", fx: f(0, 8, 4, 4) },
+  },
+
+  /* ═════════════ 8 AM · THE FRY-UP ═════════════ */
+  {
+    id: "fry_bacon", pool: 5, who: "The kitchen", kind: "scene", art: S("plates", "eggs", "tang"),
+    text: "Someone has found bacon. Nobody knows whose it is. The whole house has followed the smell into the kitchen.",
+    left: { label: "Take charge of the pan", fx: f(4, 8, 4, 4) },
+    right: { label: "Hover, plate in hand", fx: f(2, -4, -4, -4) },
+  },
+  {
+    id: "fry_beans", pool: 5, who: "Dana", kind: "host", art: P("dana", { mood: "smile", prop: "gown" }),
+    text: "Dana asks if beans should touch the eggs. The kitchen goes quiet. This is how wars start.",
+    left: { label: "“Beans go everywhere.”", fx: f(0, 6, 6, -4) },
+    right: { label: "“Separate. Always separate.”", fx: f(0, -2, 4, 6) },
+  },
+  {
+    id: "fry_sauce", pool: 5, who: "The table", kind: "scene", art: S("bottles", undefined, "brick"),
+    text: "There are two bottles on the table: red sauce and brown sauce. Somebody asks which one you are, as a person.",
+    left: { label: "Red. Obviously.", fx: f(0, 4, -4, 2) },
+    right: { label: "Brown, and proud of it", fx: f(0, 6, 4, -2) },
+  },
+  {
+    id: "fry_mum", pool: 5, who: "Your phone", kind: "phone", art: S("phone", "mum"),
+    text: "Your mum has texted: “Good party?” It’s eight in the morning. She knows. She’s always known.",
+    left: { label: "“Lovely. Home early.”", fx: f(0, -2, 8, 6) },
+    right: { label: "Send her a selfie, as is", fx: f(0, 6, -4, -8) },
+  },
+  {
+    id: "fry_sunnies", pool: 5, who: "The garden", kind: "scene", art: S("sunrise", undefined, "must"),
+    text: "It’s sunny in the garden now. Four of you are lying on the lawn in sunglasses, like lizards on a rock.",
+    left: { label: "Join the lizards", fx: f(4, 6, -6, -2) },
+    right: { label: "Stay inside. Fear the sun.", fx: f(2, -6, 4, 4) },
+  },
+  {
+    id: "fry_washup", pool: 5, who: "The sink", kind: "scene", art: S("cups", undefined, "sky"),
+    text: "The washing-up has become a sort of sculpture. Someone has to start. Everyone is looking at the sink and not at each other.",
+    left: { label: "Roll your sleeves up", fx: f(4, -4, -4, 10) },
+    right: { label: "Suggest everyone just “leaves it to soak”", fx: f(0, 6, 4, -6) },
+  },
+  {
+    id: "fry_neighbour", pool: 5, who: "Over the fence", kind: "guest", art: P("neighbor", { mood: "flat" }),
+    text: "The neighbour is washing his car. He looks over the fence at you, then at the garden, then back at you.",
+    left: { label: "“Morning!” Cheerfully.", fx: f(0, 6, 4, -2) },
+    right: { label: "Offer him a bacon sandwich", fx: f(0, 2, -4, 8) },
+  },
+  {
+    id: "fry_photos", pool: 5, who: "Your phone", kind: "phone", art: S("phone", "camera"),
+    text: "You’ve found 214 photos from last night on your phone. Forty of them are of the same lamp.",
+    left: { label: "Post the best lamp", fx: f(0, 8, -4, -6) },
+    right: { label: "Delete them all, unseen", fx: f(0, -4, 6, 6) },
+  },
+  {
+    id: "fry_teapot", pool: 5, who: "The kettle", kind: "scene", art: S("cups", "coffee", "sand"),
+    text: "Someone has made a pot of tea for the room. It’s the strongest tea you have ever seen. A spoon could stand up in it.",
+    left: { label: "Two sugars. Brave it.", fx: f(6, 2, -6, 2) },
+    right: { label: "Ask for a splash of something in it", fx: f(-6, 4, -4, -6) },
+  },
+  {
+    id: "fry_leave", pool: 5, who: "The front door", kind: "scene", art: S("sunrise", undefined, "tang"),
+    weight: 2,
+    text: "The fry-up is gone. People are starting to drift off home with plates of leftovers. The door is right there.",
+    left: { label: "Walk home, full and undefeated", fx: f(5, 10, -10, 5), end: "dawn", flag: "lateleave" },
+    right: { label: "One more cup of tea", fx: f(4, -4, 4, -2) },
+  },
+
+  /* ═════════════ 10 AM · HAIR OF THE DOG ═════════════ */
+  {
+    id: "dog_bloody", pool: 6, who: "Dana", kind: "host", art: P("dana", { mood: "smirk", prop: "bottle" }),
+    text: "Dana is making Bloody Marys. “Hair of the dog,” she says, adding far too much Tabasco.",
+    left: { label: "Make mine a double", fx: f(-10, 8, -6, -6) },
+    right: { label: "Just the tomato juice, please", fx: f(6, -4, 4, 6) },
+  },
+  {
+    id: "dog_brunch", pool: 6, who: "The group chat", kind: "phone", art: S("phone", "reply"),
+    text: "Somebody has suggested “going on to brunch”. Half the party is now putting shoes on. Not necessarily their own.",
+    left: { label: "Brunch. Absolutely.", fx: f(-4, 8, -4, -4) },
+    right: { label: "Brunch is a trap", fx: f(4, -4, 6, 4) },
+  },
+  {
+    id: "dog_hoover", pool: 6, who: "The hoover", kind: "scene", art: S("rug", undefined, "sky"),
+    text: "Somebody is hoovering. It’s the loudest noise ever made. Every head in the house turns towards it in pain.",
+    left: { label: "Take the hoover off them", fx: f(4, -2, 4, 8) },
+    right: { label: "Lie on the floor and let it pass", fx: f(0, -4, -6, -8) },
+  },
+  {
+    id: "dog_kevin", pool: 6, who: "Kevin", kind: "scene", tag: "Cat", art: S("cat", undefined, "must"),
+    text: "Kevin the cat has found the sunniest spot in the house. It’s on your coat. He will not be moving.",
+    left: { label: "Lie down next to Kevin", fx: f(4, 4, -8, -2) },
+    right: { label: "Gently negotiate for the coat", fx: f(0, -2, 6, 4) },
+  },
+  {
+    id: "dog_quiz", pool: 6, who: "The sofa", kind: "scene", art: S("couch", undefined, "teal"),
+    text: "The survivors have put a quiz show on. You know none of the answers. You’re shouting them anyway.",
+    left: { label: "Shout louder", fx: f(0, 6, -4, -6) },
+    right: { label: "Get one right, quietly, and say nothing", fx: f(0, 8, 4, 4) },
+  },
+  {
+    id: "dog_list", pool: 6, who: "Dana", kind: "host", art: P("dana", { mood: "flat", brows: "worried" }),
+    text: "Dana is writing a list of everything that’s broken. It’s a long list. You can see your handwriting on one of the items.",
+    left: { label: "Confess to item four", fx: f(0, -4, 6, 10) },
+    right: { label: "Offer to help write the list", fx: f(0, 2, -4, -6) },
+  },
+  {
+    id: "dog_ice", pool: 6, who: "The freezer", kind: "scene", art: S("fridge", undefined, "sky"),
+    text: "You’ve found a bag of frozen peas. It is the most beautiful thing you’ve ever held against your forehead.",
+    left: { label: "Peas on the forehead. Eyes closed.", fx: f(4, -6, -8, -2) },
+    right: { label: "Share the peas around", fx: f(2, 4, 2, 4) },
+  },
+  {
+    id: "dog_dj", pool: 6, who: "The speaker", kind: "scene", art: S("speaker", undefined, "sky"),
+    text: "Someone has put on a playlist called “Sunday Morning Recovery”. It’s just whale noises.",
+    left: { label: "Embrace the whales", fx: f(2, -4, -8, 2) },
+    right: { label: "Put the party playlist back on", fx: f(-4, 6, 4, -6) },
+  },
+  {
+    id: "dog_leave", pool: 6, who: "The front door", kind: "scene", art: S("sunrise", undefined, "must"),
+    weight: 2,
+    text: "It’s nearly lunchtime. Dana says you’re welcome to stay, in the voice of a woman who would like her house back.",
+    left: { label: "Take the hint. Walk home.", fx: f(5, 10, -10, 5), end: "dawn", flag: "lateleave" },
+    right: { label: "Ask what’s for lunch", fx: f(0, 4, 6, -8) },
   },
 ];
 

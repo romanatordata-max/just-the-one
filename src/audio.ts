@@ -36,6 +36,8 @@ const GROOVES: Record<Phase, Groove> = {
   2: { bpm: 122, cutoff: 2300, crowd: 0.08, kick: [0, 4, 8, 12], kickGain: 0.85, hat: [2, 6, 10, 14], hatGain: 0.32, clap: [4, 12], bass: [0, 2, 6, 8, 10, 14], chords: [2, 6, 10, 14], chordLen: 0.22 },
   3: { bpm: 100, cutoff: 1250, crowd: 0.035, kick: [0, 10], kickGain: 0.5, hat: [6, 14], hatGain: 0.14, clap: [], bass: [0, 8], chords: [0], chordLen: 3.4 },
   4: { bpm: 76, cutoff: 800, crowd: 0.012, kick: [], kickGain: 0, hat: [], hatGain: 0, clap: [], bass: [0], chords: [0], chordLen: 4.5, birds: true },
+  5: { bpm: 84, cutoff: 1000, crowd: 0.03, kick: [0, 8], kickGain: 0.3, hat: [4, 12], hatGain: 0.1, clap: [], bass: [0, 8], chords: [0, 8], chordLen: 2.6, birds: true },
+  6: { bpm: 80, cutoff: 900, crowd: 0.02, kick: [0], kickGain: 0.25, hat: [8], hatGain: 0.08, clap: [], bass: [0, 10], chords: [0], chordLen: 3.8, birds: true },
 };
 
 /** Dm9 · G13 · Cmaj9 · Am9: warm, unhurried, a bit late-night. MIDI note numbers. */

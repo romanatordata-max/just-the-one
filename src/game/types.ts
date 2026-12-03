@@ -4,7 +4,7 @@ export const STATS: StatKey[] = ["sobriety", "cool", "anxiety", "dignity"];
 /** Stat changes a choice applies (before late-night scaling). */
 export type Fx = Partial<Record<StatKey, number>>;
 
-export type Phase = 0 | 1 | 2 | 3 | 4;
+export type Phase = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 /** Seasonal party themes. A themed party mixes its own cards into the deck. */
 export type ThemeKey = "xmas" | "nye" | "birthday" | "housewarming" | "leaving" | "engagement";

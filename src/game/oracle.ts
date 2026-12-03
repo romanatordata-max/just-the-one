@@ -77,11 +77,16 @@ export function oracleCard(opts: { phase: Phase; used: string[]; theme: string |
   const open = PROPHECIES.filter((p) => !used.includes(p.id) && (theme === "xmas" || !p.id.startsWith("xmas_")));
   if (!open.length) return null;
   // Prefer something still ahead tonight; anything unseen will do.
+  // Prefer something from this part of the night, so it can come true soon and on time.
+  const now = open.filter((p) => {
+    const at = PHASE_OF[p.id];
+    return at === undefined || at === phase;
+  });
   const ahead = open.filter((p) => {
     const at = PHASE_OF[p.id];
     return at === undefined || at >= phase;
   });
-  const pool = ahead.length ? ahead : open;
+  const pool = now.length ? now : ahead.length ? ahead : open;
   const prophecy = pool[Math.floor(rng() * pool.length)];
   const speaker = SPEAKERS[Math.floor(rng() * SPEAKERS.length)];
   const card: Card = {

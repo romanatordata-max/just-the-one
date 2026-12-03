@@ -16,6 +16,8 @@ export const PHASES: { at: number; hour: string; name: string; line: string }[] 
   { at: 240, hour: "1 AM", name: "Chaotic Peak", line: "Someone has found the good speaker." },
   { at: 360, hour: "3 AM", name: "Gremlin Hours", line: "Nothing decided now will survive daylight." },
   { at: 540, hour: "6 AM", name: "Dawn Patrol", line: "The birds know. The birds have always known." },
+  { at: 660, hour: "8 AM", name: "The Fry-Up", line: "Someone has found bacon. Nobody knows whose." },
+  { at: 780, hour: "10 AM", name: "Hair of the Dog", line: "The party has quietly become brunch." },
 ];
 
 export interface Ending {
@@ -77,7 +79,8 @@ type Rng = () => number;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 export function phaseAt(minutes: number): Phase {
-  return minutes >= 540 ? 4 : minutes >= 360 ? 3 : minutes >= 240 ? 2 : minutes >= 120 ? 1 : 0;
+  for (let i = PHASES.length - 1; i > 0; i--) if (minutes >= PHASES[i].at) return i as Phase;
+  return 0;
 }
 
 /** How hard things hit during the polite warm-up, when there's less at stake. */
@@ -86,7 +89,9 @@ export const WARMUP_SOFTNESS = 0.6;
 /** Choices hit harder the later it gets, so an endless run still ends. Softer before 11 PM. */
 export function intensity(minutes: number): number {
   if (minutes < 120) return WARMUP_SOFTNESS;
-  return 1 + (minutes - 120) / 240;
+  // Builds through the night, then eases off once it's light: the morning is a slow burn, not a cliff.
+  if (minutes <= 540) return 1 + (minutes - 120) / 240;
+  return 2.75 + (minutes - 540) / 960;
 }
 
 export function scaled(fx: Fx, minutes: number): Fx {
@@ -113,6 +118,8 @@ const GAPS: Record<Phase, number[]> = {
   2: [10, 15, 20, 25],
   3: [10, 15, 20, 25],
   4: [10, 15, 20, 25],
+  5: [10, 15, 20, 25],
+  6: [15, 20, 25, 30],
 };
 
 /** Reigns-style preview: which meters move and roughly how much, never the number. */
@@ -126,7 +133,7 @@ export function previewOf(run: RunState, side: Side): Record<StatKey, Dot> {
 }
 
 /** How rowdy the room is on its own at each phase, before your choices tip it. */
-const ROOM_BIAS = [-0.5, 0, 0.5, 1, 0.5];
+const ROOM_BIAS = [-0.5, 0, 0.5, 1, 0.5, 0, -0.5];
 
 /** Which way dignity is being dragged this turn, and how hard. */
 export function dignityPull(momentum: number, phase: Phase): number {
@@ -253,7 +260,7 @@ function drawRaw(
   // 1. A follow-up that has come due always jumps the queue.
   const dueAt = pending.findIndex((p) => {
     const c = CARD_BY_ID[p.id];
-    return c && p.due <= run.turn && (c.minPhase ?? 0) <= phase && !used.includes(p.id);
+    return c && p.due <= run.turn && (c.minPhase ?? 0) <= phase && onTime(c, phase) && holds(c.when, run) && !used.includes(p.id);
   });
   if (dueAt >= 0) {
     const [p] = pending.splice(dueAt, 1);
@@ -285,13 +292,20 @@ function drawRaw(
   else if (urgent.length && rng() < 0.35) pool = urgent;
   else if (any.length && (pool.length === 0 || rng() < 0.16)) pool = any;
 
-  // 4. Phase ran dry: borrow leftovers from the phase before (never the 9 PM arrivals).
-  for (let p = phase - 1; pool.length === 0 && p >= 1; p--) pool = fresh((c) => c.pool === p);
+  // 4. Phase ran dry: borrow leftovers from the phase before (never the 9 PM arrivals,
+  //    and never night-time cards once it's light).
+  const floor = phase >= 4 ? 4 : 1;
+  for (let p = phase - 1; pool.length === 0 && p >= floor; p--) pool = fresh((c) => c.pool === p);
 
   // 5. Truly everything seen: the night is long enough that late cards may come round again.
   if (pool.length === 0) {
     const recycle = new Set(
-      DECK.filter((c) => (c.pool === "any" || c.pool === 3 || c.pool === 4) && !c.when && !c.weight).map((c) => c.id),
+      DECK.filter(
+        (c) =>
+          (c.pool === "any" || (phase >= 4 ? typeof c.pool === "number" && c.pool >= 4 && c.pool <= phase : c.pool === 3)) &&
+          !c.when &&
+          !c.weight,
+      ).map((c) => c.id),
     );
     used = used.filter((id) => !recycle.has(id) || id === run.card.id);
     pool = DECK.filter(
@@ -301,6 +315,14 @@ function drawRaw(
 
   const card = pick(pool, weightOf, rng);
   return { card, used: [...used, card.id], pending };
+}
+
+/** A card that belongs to a time of night only turns up then: never early, and no night cards once it's light. */
+function onTime(c: Card, phase: Phase): boolean {
+  if (typeof c.pool !== "number") return true;
+  if (c.pool > phase) return false;
+  if (phase >= 4 && c.pool < 4) return false;
+  return true;
 }
 
 export function newRun(rng: Rng = Math.random, theme: ThemeKey | null = null, profile: Profile = DEFAULT_PROFILE): RunState {
