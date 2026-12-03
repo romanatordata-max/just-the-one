@@ -341,9 +341,10 @@ interface OverProps {
   priorBest: number;
   finds: string[];
   onAgain: () => void;
+  onMenu: () => void;
 }
 
-function Over({ run, best, priorBest, finds, onAgain }: OverProps) {
+function Over({ run, best, priorBest, finds, onAgain, onMenu }: OverProps) {
   const end = run.over;
   if (!end) return null;
   const time = fmtClock(end.minutes);
@@ -424,6 +425,9 @@ function Over({ run, best, priorBest, finds, onAgain }: OverProps) {
             Play again
           </button>
         </div>
+        <button type="button" className="menu-link" onClick={onMenu}>
+          Back to menu
+        </button>
       </article>
     </div>
   );
@@ -691,7 +695,7 @@ export default function Game() {
           </div>
         )}
 
-        {screen === "over" && <Over run={run} best={best} priorBest={priorBest} finds={finds} onAgain={start} />}
+        {screen === "over" && <Over run={run} best={best} priorBest={priorBest} finds={finds} onAgain={start} onMenu={() => setScreen("title")} />}
       </div>
       <p className="desk-hint">Drag the card, or use the left and right arrow keys.</p>
     </main>
