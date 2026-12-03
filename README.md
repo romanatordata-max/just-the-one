@@ -31,6 +31,7 @@ Vercel picks this up as a Vite project: build command `npm run build`, output di
 | `src/game/oracle.ts` | the very rare talking pet (about 1 run in 100) |
 | `src/game/obits.ts` | end-of-night obituaries and "survived by" lines |
 | `src/game/states.ts` | states: what happens when a meter hits either end |
+| `src/game/score.ts` | The Morning After’s rating: points and stars for each night |
 | `src/game/scrapbook.ts` | the scrapbook: stories, endings, states, rare moments, occasions |
 | `src/game/themes.ts` | the occasions, their names and which months they run |
 | `src/game/daily.ts` | share text |

@@ -58,6 +58,11 @@ export interface RunState {
   pendingVision: Prophecy | null;
   /** meters that have tipped over the edge (see states.ts) */
   states: ActiveState[];
+  /** for the score: cards played while in a state, and states climbed back out of */
+  stateCards: number;
+  escapes: number;
+  /** escapes made with at least one card to spare */
+  cleanEscapes: number;
 }
 
 export type Dot = "s" | "l" | null;
@@ -306,6 +311,9 @@ export function newRun(rng: Rng = Math.random, theme: ThemeKey | null = null): R
     note: null,
     pendingVision: null,
     states: [],
+    stateCards: 0,
+    escapes: 0,
+    cleanEscapes: 0,
   };
   const first = draw(blank, rng);
   return { ...blank, used: first.used, card: first.card };
@@ -366,11 +374,16 @@ export function choose(run: RunState, side: Side, rng: Rng = Math.random): RunSt
   // States: age the ones you're in, let go of any you've pulled back from, tip into new ones.
   let states: ActiveState[] = [];
   const notes: string[] = [];
+  let escapes = run.escapes;
+  let cleanEscapes = run.cleanEscapes;
   for (const s of run.states) {
     const v = stats[s.stat];
     const recovered = s.end === "low" ? v >= RECOVER_LOW : v <= RECOVER_HIGH;
-    if (recovered) notes.push(STATE_INFO[s.key].leave);
-    else states.push({ ...s, turns: s.turns + 1 });
+    if (recovered) {
+      notes.push(STATE_INFO[s.key].leave);
+      escapes++;
+      if (s.turns + 1 < STATE_LIMIT) cleanEscapes++;
+    } else states.push({ ...s, turns: s.turns + 1 });
   }
   for (const k of STATS) {
     const end = stats[k] <= 0 ? "low" : stats[k] >= 100 ? "high" : null;
@@ -415,6 +428,9 @@ export function choose(run: RunState, side: Side, rng: Rng = Math.random): RunSt
     note,
     pendingVision: null,
     states,
+    stateCards: run.stateCards + (run.states.length ? 1 : 0),
+    escapes,
+    cleanEscapes,
   };
   if (choice.end) {
     return { ...base, over: { stat: null, end: null, special: choice.end, minutes, turns: turn, lastChoice: choice.label, flags } };

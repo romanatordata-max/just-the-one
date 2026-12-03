@@ -1124,3 +1124,19 @@ body {
   cursor: pointer;
 }
 .menu-link:focus-visible { outline: 2px solid #b5283f; outline-offset: 2px; border-radius: 4px; }
+
+/* ───────────── The Morning After rates your night ───────────── */
+.rating {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 0.4cqw 2.4cqw;
+  margin: 2.6cqw 0 0;
+  padding: 2.2cqw 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid rgba(27, 22, 34, 0.2);
+}
+.rating-stars { color: #b5283f; font-size: clamp(17px, 5.2cqw, 24px); letter-spacing: 0.04em; line-height: 1; }
+.rating-review { font-family: var(--font-voice); font-style: italic; font-weight: 600; font-size: clamp(13px, 3.8cqw, 17px); min-width: 0; }
+.rating-pts { font-weight: 800; font-size: clamp(13px, 3.8cqw, 17px); white-space: nowrap; }
+.rating-parts { grid-column: 1 / -1; font-size: clamp(10.5px, 2.9cqw, 12.5px); color: rgba(27, 22, 34, 0.62); }

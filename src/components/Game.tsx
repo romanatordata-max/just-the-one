@@ -6,6 +6,7 @@ import { shareOut, shareText, visionLine } from "../game/daily";
 import { pickTheme, THEMES } from "../game/themes";
 import { STATE_INFO, STATE_LIMIT, stateKey } from "../game/states";
 import { found, fromRun, loadBook, record, SECTIONS, total } from "../game/scrapbook";
+import { scoreRun, starString } from "../game/score";
 import { STATS } from "../game/types";
 import type { Card, Kind, Side } from "../game/types";
 import { Art, C, toneOf } from "./Art";
@@ -36,6 +37,29 @@ function saveBest(minutes: number) {
     /* storage unavailable (private mode): the run still counts for this session */
   }
 }
+
+/* ───────────── best score (The Morning After's rating) ───────────── */
+
+const BEST_SCORE_KEY = "just-the-one.best-score";
+
+function loadBestScore(): number {
+  try {
+    const v = Number(window.localStorage.getItem(BEST_SCORE_KEY));
+    return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveBestScore(pts: number) {
+  try {
+    window.localStorage.setItem(BEST_SCORE_KEY, String(pts));
+  } catch {
+    /* fine */
+  }
+}
+
+const fmtPts = (n: number) => n.toLocaleString("en-GB");
 
 /* ───────────── colour-coded card tags ───────────── */
 
@@ -313,7 +337,11 @@ function Title({ month, best, onStart, onBook }: TitleProps) {
 
       <div className="title-foot">
         <p className="best-line">
-          {best > 0 ? (
+          {loadBestScore() > 0 ? (
+            <>
+              Best night: <b>{fmtPts(loadBestScore())} pts</b> · stayed until <b>{fmtClock(best)}</b>
+            </>
+          ) : best > 0 ? (
             <>
               Personal best: stayed until <b>{fmtClock(best)}</b>
             </>
@@ -339,17 +367,20 @@ interface OverProps {
   run: RunState;
   best: number;
   priorBest: number;
+  priorScore: number;
   finds: string[];
   onAgain: () => void;
   onMenu: () => void;
 }
 
-function Over({ run, best, priorBest, finds, onAgain, onMenu }: OverProps) {
+function Over({ run, best, priorBest, priorScore, finds, onAgain, onMenu }: OverProps) {
   const end = run.over;
   if (!end) return null;
   const time = fmtClock(end.minutes);
   const obit = buildObit(end, time);
-  const record = end.minutes > priorBest;
+  const score = scoreRun(run);
+  const bestNight = score.total > priorScore && priorScore > 0;
+  const latestYet = end.minutes > priorBest;
   // Labels that already quote someone ("“Heyyy… buddy.”") or contain a quote keep their own marks.
   const decision = /[“"]/.test(end.lastChoice) ? end.lastChoice : `“${end.lastChoice}”`;
   return (
@@ -359,7 +390,7 @@ function Over({ run, best, priorBest, finds, onAgain, onMenu }: OverProps) {
           <span>The Morning After</span>
           <span>Obituaries</span>
         </header>
-        {record && <div className="record-stamp">New personal best</div>}
+        {bestNight && <div className="record-stamp">New best night</div>}
 
         <div className="obit-top">
           <div>
@@ -371,6 +402,17 @@ function Over({ run, best, priorBest, finds, onAgain, onMenu }: OverProps) {
           <div className="obit-photo" style={{ background: C[toneOf(obit.art)] }} aria-hidden="true">
             <Art art={obit.art} />
           </div>
+        </div>
+
+        <div className="rating" aria-label={`Rated ${score.stars} out of 5: ${score.review}, ${score.total} points`}>
+          <span className="rating-stars" aria-hidden="true">
+            {starString(score.stars)}
+          </span>
+          <span className="rating-review">“{score.review}”</span>
+          <span className="rating-pts">{fmtPts(score.total)} pts</span>
+          <span className="rating-parts">
+            {score.parts.map((p) => `${p.label} ${fmtPts(p.pts)}`).join(" · ")}
+          </span>
         </div>
 
         <dl className="figures">
@@ -387,7 +429,7 @@ function Over({ run, best, priorBest, finds, onAgain, onMenu }: OverProps) {
             <dt>Personal best</dt>
             <dd>
               <b>{fmtClock(best)}</b>
-              <span>{record ? "That was tonight" : `${fmtDuration(best)} at the party`}</span>
+              <span>{latestYet ? "That was tonight" : `${fmtDuration(best)} at the party`}</span>
             </dd>
           </div>
         </dl>
@@ -418,7 +460,7 @@ function Over({ run, best, priorBest, finds, onAgain, onMenu }: OverProps) {
             where="obituary"
             className="cta cta-line"
             text={() =>
-              shareText({ ending: end, occasion: run.theme ? THEMES[run.theme].name : undefined, state: obit.state, headline: obit.headline, vision: visionLine(end.flags) })
+              shareText({ ending: end, stars: starString(score.stars), occasion: run.theme ? THEMES[run.theme].name : undefined, state: obit.state, headline: obit.headline, vision: visionLine(end.flags) })
             }
           />
           <button type="button" className="cta cta-ink" onClick={onAgain}>
@@ -443,6 +485,7 @@ export default function Game() {
   const [run, setRun] = useState<RunState>(() => newRun());
   const [best, setBest] = useState<number>(loadBest);
   const [priorBest, setPriorBest] = useState(0);
+  const [priorScore, setPriorScore] = useState(0);
   const [drag, setDrag] = useState<Side | null>(null);
   const [afterDirs, setAfterDirs] = useState<ReturnType<typeof directionOf> | null>(null);
   const afterTimer = useRef(0);
@@ -466,6 +509,7 @@ export default function Game() {
     runRef.current = fresh;
     setRun(fresh);
     setPriorBest(loadBest());
+    setPriorScore(loadBestScore());
     setDrag(null);
     setHover(null);
     // announce the occasion: straight away, or once the how-to card is out of the way
@@ -520,6 +564,9 @@ export default function Game() {
         theme: next.theme ?? "none",
       });
       if (next.over.minutes > loadBest()) saveBest(next.over.minutes);
+      const sc = scoreRun(next);
+      if (sc.total > loadBestScore()) saveBestScore(sc.total);
+      track("run_scored", { score: sc.total, stars: sc.stars, stories: sc.stories, escapes: sc.states, rare: sc.rare });
       setBest((b) => Math.max(b, next.over ? next.over.minutes : 0));
     } else if (phaseAt(next.minutes) !== phaseAt(cur.minutes)) {
       const ph = PHASES[phaseAt(next.minutes)];
@@ -695,7 +742,7 @@ export default function Game() {
           </div>
         )}
 
-        {screen === "over" && <Over run={run} best={best} priorBest={priorBest} finds={finds} onAgain={start} onMenu={() => setScreen("title")} />}
+        {screen === "over" && <Over run={run} best={best} priorBest={priorBest} priorScore={priorScore} finds={finds} onAgain={start} onMenu={() => setScreen("title")} />}
       </div>
       <p className="desk-hint">Drag the card, or use the left and right arrow keys.</p>
     </main>

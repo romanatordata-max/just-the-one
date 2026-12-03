@@ -32,16 +32,18 @@ const ENDING_MARK: Record<string, string> = {
  */
 export function shareText(opts: {
   ending: { minutes: number };
+  stars?: string;
   occasion?: string;
   state: string;
   headline: string;
   vision?: string;
 }): string {
-  const { ending, occasion, state, headline, vision } = opts;
+  const { ending, stars, occasion, state, headline, vision } = opts;
   const lines = [
     occasion ? `🗞️ Just the One · ${occasion}` : "🗞️ Just the One",
     `“${headline}”`,
     `${ENDING_MARK[state] ?? "💀"} ${state} · left at ${fmtClock(ending.minutes)}`,
+    ...(stars ? [stars] : []),
   ];
   if (vision) lines.push(vision);
   let url = "";
