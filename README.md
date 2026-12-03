@@ -1,6 +1,6 @@
 # Just the One
 
-A swipe-to-decide house party survival game. It's 9 PM, you said you'd be home by eleven. Keep four meters (Sobriety, Coolness, Anxiety, Dignity) away from both ends and see how late you can last.
+A swipe-to-decide house party survival game. It's 9 PM, you said you'd be home by eleven. Four meters (Sobriety, Coolness, Anxiety, Dignity) drift through the night. Push one to either end and you tip into a state (Wasted, Spiralling, Insufferably cool…) with its own cards; two at once, or four cards in one, and the night is over. Everything you find goes in your scrapbook.
 
 A game by [David Roman](https://david-roman-portfolio.vercel.app).
 
@@ -30,6 +30,8 @@ Vercel picks this up as a Vite project: build command `npm run build`, output di
 | `src/game/engine.ts` | phases, pacing, drift, card draw, endings |
 | `src/game/oracle.ts` | the very rare talking pet (about 1 run in 100) |
 | `src/game/obits.ts` | end-of-night obituaries and "survived by" lines |
+| `src/game/states.ts` | states: what happens when a meter hits either end |
+| `src/game/scrapbook.ts` | the scrapbook: stories, endings, states, rare moments, occasions |
 | `src/game/themes.ts` | the occasions, their names and which months they run |
 | `src/game/daily.ts` | share text |
 | `src/components/` | UI: game screens, card swiping, HUD, art, the house |

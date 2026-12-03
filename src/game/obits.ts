@@ -1,5 +1,6 @@
 import type { Ending } from "./engine";
 import type { ArtSpec, SpecialEnd, StatKey } from "./types";
+import { STATE_INFO, stateKey } from "./states";
 
 export interface Obit {
   /** name of the fail state */
@@ -190,7 +191,12 @@ export function buildObit(ending: Ending, time: string): Obit {
   return {
     state: t.state,
     headline: t.headline,
-    cause: `${STAT_NAME[ending.stat]} hit ${ending.end === "low" ? "0%" : "100%"}`,
+    cause:
+      ending.how === "double" && ending.also
+        ? `${STATE_INFO[stateKey(ending.stat, ending.end)].name} and ${STATE_INFO[ending.also.key].name.toLowerCase()} at once`
+        : ending.how === "lingered"
+          ? `${STATE_INFO[stateKey(ending.stat, ending.end)].name} for too long`
+          : `${STAT_NAME[ending.stat]} hit ${ending.end === "low" ? "0%" : "100%"}`,
     body: t.body(time, has),
     survivedBy: survivedBy(ending.flags),
     art: t.art,

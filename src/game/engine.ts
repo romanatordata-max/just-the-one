@@ -1,6 +1,8 @@
 import { CARD_BY_ID, DECK } from "./deck";
 import { ORACLE_CHANCE, ORACLE_TURNS, oracleCard } from "./oracle";
 import type { Prophecy } from "./oracle";
+import { RECOVER_HIGH, RECOVER_LOW, STATE_INFO, STATE_LIMIT, UNDERTOW, stateKey } from "./states";
+import type { ActiveState } from "./states";
 import { STATS } from "./types";
 import type { Card, Cond, Fx, Phase, Side, SpecialEnd, StatKey, ThemeKey } from "./types";
 
@@ -18,6 +20,10 @@ export interface Ending {
   /** the meter that ended it, or null for an ending you chose */
   stat: StatKey | null;
   end: "low" | "high" | null;
+  /** why a state ended the night: a second state on top, or one that lasted too long */
+  how?: "double" | "lingered";
+  /** the other state, when two at once finished you */
+  also?: ActiveState;
   special?: SpecialEnd;
   minutes: number;
   turns: number;
@@ -50,6 +56,8 @@ export interface RunState {
   note: string | null;
   /** the prophecy the current vision card is carrying */
   pendingVision: Prophecy | null;
+  /** meters that have tipped over the edge (see states.ts) */
+  states: ActiveState[];
 }
 
 export type Dot = "s" | "l" | null;
@@ -177,7 +185,10 @@ function pick<T>(items: T[], weight: (t: T) => number, rng: Rng): T {
   return items[items.length - 1];
 }
 
-type DrawState = Pick<RunState, "minutes" | "turn" | "used" | "pending" | "card" | "stats" | "flags" | "theme" | "prophecy" | "oracleSeen" | "oracleAt">;
+type DrawState = Pick<
+  RunState,
+  "minutes" | "turn" | "used" | "pending" | "card" | "stats" | "flags" | "theme" | "prophecy" | "oracleSeen" | "oracleAt" | "states"
+>;
 
 function holds(cond: Cond | undefined, run: DrawState): boolean {
   if (!cond) return true;
@@ -189,6 +200,7 @@ function holds(cond: Cond | undefined, run: DrawState): boolean {
   if (cond.minMinutes !== undefined && run.minutes < cond.minMinutes) return false;
   if (cond.maxMinutes !== undefined && run.minutes > cond.maxMinutes) return false;
   if (cond.flag && !run.flags.includes(cond.flag)) return false;
+  if (cond.state && !run.states.some((s) => s.key === cond.state)) return false;
   return true;
 }
 
@@ -247,9 +259,12 @@ function drawRaw(
   const fresh = (test: (c: Card) => boolean) => DECK.filter((c) => test(c) && ok(c));
   let pool = fresh((c) => c.pool === phase);
   const any = fresh((c) => c.pool === "any");
+  // While you're in a state, its own cards come thick and fast.
+  const inState = any.filter((c) => c.when?.state);
   // A meter-reactive thought that's live gets a fair shot at cutting in.
   const urgent = any.filter((c) => c.when?.stat);
-  if (urgent.length && rng() < 0.35) pool = urgent;
+  if (inState.length && rng() < 0.5) pool = inState;
+  else if (urgent.length && rng() < 0.35) pool = urgent;
   else if (any.length && (pool.length === 0 || rng() < 0.16)) pool = any;
 
   // 4. Phase ran dry: borrow leftovers from the phase before (never the 9 PM arrivals).
@@ -290,6 +305,7 @@ export function newRun(rng: Rng = Math.random, theme: ThemeKey | null = null): R
     oracleSeen: false,
     note: null,
     pendingVision: null,
+    states: [],
   };
   const first = draw(blank, rng);
   return { ...blank, used: first.used, card: first.card };
@@ -339,13 +355,40 @@ export function choose(run: RunState, side: Side, rng: Rng = Math.random): RunSt
   }
 
   const stats = { ...run.stats };
-  let fatal: { stat: StatKey; end: "low" | "high"; by: number } | null = null;
   for (const k of STATS) {
     let raw = stats[k] + (fx[k] ?? 0) + drift[k] + (extra[k] ?? 0);
+    const inState = run.states.find((s) => s.stat === k);
+    if (inState) raw += inState.end === "low" ? -UNDERTOW : UNDERTOW;
     if (flags.includes("blessed") && !run.flags.includes("blessed")) raw = Math.round(raw + (50 - raw) * BLESSING);
-    const by = raw <= 0 ? -raw : raw >= 100 ? raw - 100 : -1;
-    if (by >= 0 && (!fatal || by > fatal.by)) fatal = { stat: k, end: raw <= 0 ? "low" : "high", by };
     stats[k] = clamp(raw, 0, 100);
+  }
+
+  // States: age the ones you're in, let go of any you've pulled back from, tip into new ones.
+  let states: ActiveState[] = [];
+  const notes: string[] = [];
+  for (const s of run.states) {
+    const v = stats[s.stat];
+    const recovered = s.end === "low" ? v >= RECOVER_LOW : v <= RECOVER_HIGH;
+    if (recovered) notes.push(STATE_INFO[s.key].leave);
+    else states.push({ ...s, turns: s.turns + 1 });
+  }
+  for (const k of STATS) {
+    const end = stats[k] <= 0 ? "low" : stats[k] >= 100 ? "high" : null;
+    if (!end || states.some((s) => s.stat === k)) continue;
+    const key = stateKey(k, end);
+    states = [...states, { key, stat: k, end, turns: 0 }];
+    notes.push(`${STATE_INFO[key].enter} Pull it back within ${STATE_LIMIT} cards.`);
+    if (!flags.includes(`state:${key}`)) flags = [...flags, `state:${key}`];
+  }
+  if (notes.length) note = [note, ...notes].filter(Boolean).join(" ");
+
+  let fatal: { stat: StatKey; end: "low" | "high"; how: "double" | "lingered"; also?: ActiveState } | null = null;
+  if (states.length >= 2) {
+    const [first, second] = [...states].sort((a, b) => b.turns - a.turns);
+    fatal = { stat: first.stat, end: first.end, how: "double", also: second };
+  } else {
+    const worn = states.find((s) => s.turns >= STATE_LIMIT);
+    if (worn) fatal = { stat: worn.stat, end: worn.end, how: "lingered" };
   }
 
   const wild = (fx.dignity ?? 0) < 0 || (fx.sobriety ?? 0) < 0;
@@ -371,6 +414,7 @@ export function choose(run: RunState, side: Side, rng: Rng = Math.random): RunSt
     oracleSeen,
     note,
     pendingVision: null,
+    states,
   };
   if (choice.end) {
     return { ...base, over: { stat: null, end: null, special: choice.end, minutes, turns: turn, lastChoice: choice.label, flags } };
@@ -378,7 +422,7 @@ export function choose(run: RunState, side: Side, rng: Rng = Math.random): RunSt
   if (fatal) {
     return {
       ...base,
-      over: { stat: fatal.stat, end: fatal.end, minutes, turns: turn, lastChoice: choice.label, flags },
+      over: { stat: fatal.stat, end: fatal.end, how: fatal.how, also: fatal.also, minutes, turns: turn, lastChoice: choice.label, flags },
     };
   }
   const next = draw(base, rng);

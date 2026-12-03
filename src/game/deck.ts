@@ -1368,6 +1368,104 @@ export const DECK: Card[] = [
     left: { label: "Take the decks. Forever.", fx: f(-4, 12, -8, -8), end: "dj" },
     right: { label: "Guard the laptop until he’s back", fx: f(0, -5, 5, 6) },
   },
+
+  /* ═════════════ STATES · only while a meter is over the edge ═════════════ */
+  {
+    id: "st_floor", pool: "any", when: { state: "sobriety-low" }, who: "The floor", kind: "brain", tag: "Wasted", art: S("brain", "tilt", "plum"),
+    text: "The floor is a good place. You’re sitting on it. People are stepping over you, which feels like a compliment.",
+    left: { label: "Get up. Water. Now.", fx: f(16, -4, 4, 6) },
+    right: { label: "Lie down properly", fx: f(-4, 6, -8, -8) },
+  },
+  {
+    id: "st_love", pool: "any", when: { state: "sobriety-low" }, who: "Your heart", kind: "brain", tag: "Wasted", art: S("brain", "haha", "rose"),
+    text: "You’ve decided to tell Dana you love her. Not like that. Like a sister. Like a sister you would fight a bear for.",
+    left: { label: "Tell her. Both hands on her shoulders.", fx: f(-4, -6, -6, -10) },
+    right: { label: "Save it for a card. Eat some bread.", fx: f(14, -4, 4, 6) },
+  },
+  {
+    id: "st_sober_hold", pool: "any", when: { state: "sobriety-high" }, who: "Everyone", kind: "scene", tag: "Stone-cold sober", art: S("glass", "coaster", "sky"),
+    text: "People keep asking you to hold their drink. You are now holding five drinks and none of them are yours.",
+    left: { label: "Drink one of them", fx: f(-16, 6, -4, -6) },
+    right: { label: "Set up a drinks table", fx: f(4, -5, -4, 8) },
+  },
+  {
+    id: "st_sober_hear", pool: "any", when: { state: "sobriety-high" }, who: "Your ears", kind: "brain", tag: "Stone-cold sober", art: S("brain", "nom", "sky"),
+    text: "You’re the only sober person here. You can hear every conversation in the room, and none of them are good.",
+    left: { label: "Do a shot to catch up", fx: f(-20, 4, -6, -4) },
+    right: { label: "Become the designated listener", fx: f(4, -6, 6, 8) },
+  },
+  {
+    id: "st_circle", pool: "any", when: { state: "cool-low" }, who: "A circle of people", kind: "scene", tag: "Social pariah", art: S("crowd", undefined, "night"),
+    text: "A circle of people has quietly closed in front of you, like a door.",
+    left: { label: "Wait for a gap, then go big", fx: f(0, 14, 8, -6) },
+    right: { label: "Talk to the cat instead", fx: f(0, -4, -8, 0) },
+  },
+  {
+    id: "st_story", pool: "any", when: { state: "cool-low" }, who: "Your story", kind: "brain", tag: "Social pariah", art: S("brain", "ahem", "brick"),
+    text: "You start a story. Someone starts another one over the top of yours. Theirs is better.",
+    left: { label: "Laugh at theirs, generously", fx: f(0, 12, -4, 4) },
+    right: { label: "Finish yours anyway, louder", fx: f(0, -4, 8, -8) },
+  },
+  {
+    id: "st_shades", pool: "any", when: { state: "cool-high" }, who: "Your sunglasses", kind: "brain", tag: "Insufferably cool", art: S("brain", "shades", "teal"),
+    text: "You’re wearing sunglasses indoors. It’s after midnight. You can no longer find the dip.",
+    left: { label: "Take them off. Find the dip.", fx: f(0, -14, 4, 4) },
+    right: { label: "Feel around for the dip", fx: f(0, 6, -4, -6) },
+  },
+  {
+    id: "st_music", pool: "any", when: { state: "cool-high" }, who: "A stranger", kind: "guest", tag: "Insufferably cool", art: P("nice", { mood: "flat" }),
+    text: "Someone asks what music you’re into. You say “nothing you’d know”. They walk away.",
+    left: { label: "Chase them. Name a real band.", fx: f(0, -12, 6, 6) },
+    right: { label: "Lean on the doorframe", fx: f(0, 6, -6, -4) },
+  },
+  {
+    id: "st_arm", pool: "any", when: { state: "anxiety-low" }, who: "Kyle", kind: "guest", tag: "Invincible", art: P("kyle", { mood: "grin" }),
+    text: "You’ve challenged Kyle to an arm wrestle. You have never once won an arm wrestle.",
+    left: { label: "Back out with a joke", fx: f(0, -4, 12, 6) },
+    right: { label: "Roll up your sleeve", fx: f(-4, 8, -6, -10) },
+  },
+  {
+    id: "st_roof", pool: "any", when: { state: "anxiety-low" }, who: "The garage roof", kind: "brain", tag: "Invincible", art: S("brain", "flip", "must"),
+    text: "You’re certain you could get onto the garage roof. You’ve already found a wheelie bin.",
+    left: { label: "Put the bin back", fx: f(4, -6, 12, 8) },
+    right: { label: "Climb", fx: f(0, 10, -6, -12) },
+  },
+  {
+    id: "st_laugh", pool: "any", when: { state: "anxiety-high" }, who: "The room", kind: "scene", tag: "Spiralling", art: S("crowd", undefined, "brick"),
+    text: "Everyone is laughing and you’re sure it’s at you. It isn’t. It almost certainly isn’t.",
+    left: { label: "Join in the laughing", fx: f(0, 6, -14, -4) },
+    right: { label: "Go and stand in the garden", fx: f(4, -6, -8, 4) },
+  },
+  {
+    id: "st_sorry", pool: "any", when: { state: "anxiety-high" }, who: "Your phone", kind: "phone", tag: "Spiralling", art: S("phone", "dots", "brick"),
+    text: "You’ve drafted a text apologising for something you said at 10 PM. Nobody remembers what you said at 10 PM.",
+    left: { label: "Delete it. Breathe.", fx: f(0, 4, -14, 4) },
+    right: { label: "Send it", fx: f(0, -6, 4, -8) },
+  },
+  {
+    id: "st_hat", pool: "any", when: { state: "dignity-low" }, who: "A man without a hat", kind: "guest", tag: "Shameless", art: P("vest", { mood: "frown", brows: "angry" }),
+    text: "You’re wearing someone else’s hat. And his jacket. He has noticed.",
+    left: { label: "Give it all back", fx: f(0, -6, 4, 14) },
+    right: { label: "Ask for the shoes as well", fx: f(0, 8, -6, -6) },
+  },
+  {
+    id: "st_conga", pool: "any", when: { state: "dignity-low" }, who: "The conga line", kind: "scene", tag: "Shameless", art: S("crowd", undefined, "rose"),
+    text: "You’ve started a conga line. It has two people in it and one of them is you.",
+    left: { label: "Quietly end the conga", fx: f(0, -5, 4, 12) },
+    right: { label: "Conga into the garden", fx: f(-4, 8, -6, -6) },
+  },
+  {
+    id: "st_rules", pool: "any", when: { state: "dignity-high" }, who: "A board game", kind: "scene", tag: "Uptight", art: S("boxes", undefined, "cobalt"),
+    text: "You’ve been explaining the rules of a board game nobody wants to play for twenty minutes.",
+    left: { label: "Let them cheat. Who cares.", fx: f(0, 6, -6, -14) },
+    right: { label: "Start the explanation again", fx: f(0, -6, 6, 4) },
+  },
+  {
+    id: "st_wipe", pool: "any", when: { state: "dignity-high" }, who: "The kitchen counter", kind: "scene", tag: "Uptight", art: S("plates", undefined, "cobalt"),
+    text: "You’re wiping down the kitchen counter. It’s 1 AM. It isn’t your kitchen.",
+    left: { label: "Put the cloth down and dance", fx: f(-4, 6, -6, -14) },
+    right: { label: "Do the hob as well", fx: f(2, -6, 4, 4) },
+  },
 ];
 
 export const CARD_BY_ID: Record<string, Card> = Object.fromEntries(DECK.map((c) => [c.id, c]));

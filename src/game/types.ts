@@ -148,6 +148,8 @@ export interface Cond {
   minMinutes?: number;
   maxMinutes?: number;
   flag?: string;
+  /** only while in this state, e.g. "sobriety-low" (Wasted) */
+  state?: string;
 }
 
 export interface Card {

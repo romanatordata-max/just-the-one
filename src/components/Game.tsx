@@ -4,6 +4,8 @@ import type { RunState } from "../game/engine";
 import { buildObit, ENDS } from "../game/obits";
 import { shareOut, shareText, visionLine } from "../game/daily";
 import { pickTheme, THEMES } from "../game/themes";
+import { STATE_INFO, STATE_LIMIT, stateKey } from "../game/states";
+import { found, fromRun, loadBook, record, SECTIONS, total } from "../game/scrapbook";
 import { STATS } from "../game/types";
 import type { Card, Kind, Side } from "../game/types";
 import { Art, C, toneOf } from "./Art";
@@ -80,22 +82,23 @@ const HOWTO_CARD: Card = {
 function HowTo() {
   return (
     <div className="howto">
-      <p className="howto-head">Keep all four in the middle</p>
+      <p className="howto-head">Don’t go over the edge. Not for long.</p>
       <ul className="howto-list">
         {STATS.map((k) => (
           <li key={k}>
             <span className="howto-icon">{STAT_ICON[k]}</span>
             <span className="howto-name">{ENDS[k].label}</span>
             <span className="howto-ends">
-              <span>{ENDS[k].low}</span>
+              <span>{STATE_INFO[stateKey(k, "low")].name}</span>
               <i className="mini-track" aria-hidden="true" />
-              <span>{ENDS[k].high}</span>
+              <span>{STATE_INFO[stateKey(k, "high")].name}</span>
             </span>
           </li>
         ))}
       </ul>
       <p className="howto-foot">
-        Hit either end of any meter and your night is over. They drift on their own, so doing nothing is a decision too.
+        Push a meter to either end and you tip into a state. Pull it back within {STATE_LIMIT} cards, and never be in two
+        at once, or your night is over.
       </p>
       <p className="howto-swipe">Swipe to see each choice. Swipe this card away to start.</p>
     </div>
@@ -225,13 +228,56 @@ interface TitleProps {
   month: number;
   best: number;
   onStart: () => void;
+  onBook: () => void;
+}
+
+/* ───────────── the scrapbook ───────────── */
+
+function Scrapbook({ onClose }: { onClose: () => void }) {
+  const book = loadBook();
+  return (
+    <div className="screen book">
+      <header className="book-head">
+        <button type="button" className="book-back" onClick={onClose} aria-label="Back">
+          ←
+        </button>
+        <h2>Scrapbook</h2>
+        <span className="book-count">
+          {found(book)}/{total}
+        </span>
+      </header>
+      <div className="book-pages">
+        {SECTIONS.map((s) => {
+          const got = s.items.filter((i) => book[s.key].includes(i.id)).length;
+          return (
+            <section key={s.key} className="book-section">
+              <h3>
+                {s.title} <span>{got}/{s.items.length}</span>
+              </h3>
+              <ul>
+                {s.items.map((i) => {
+                  const has = book[s.key].includes(i.id);
+                  return (
+                    <li key={i.id} data-found={has || undefined}>
+                      {has ? i.name : "? ? ?"}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+        <p className="book-foot">Stories finish when you see them through. Play it your way: some only open up if you say yes.</p>
+      </div>
+    </div>
+  );
 }
 
 /** How long the door takes to swing open, then how long the screen takes to fade. */
 const DOOR_MS = 750;
 const FADE_MS = 900;
 
-function Title({ month, best, onStart }: TitleProps) {
+function Title({ month, best, onStart, onBook }: TitleProps) {
   const [phase, setPhase] = useState<"idle" | "door" | "fade">("idle");
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
@@ -278,6 +324,9 @@ function Title({ month, best, onStart }: TitleProps) {
         <button type="button" className="cta" onClick={go} disabled={phase !== "idle"}>
           Go on then
         </button>
+        <button type="button" className="book-link" onClick={onBook}>
+          Scrapbook · {found(loadBook())}/{total}
+        </button>
         <a className="credit" href="https://david-roman-portfolio.vercel.app" target="_blank" rel="noopener">
           A game by David Roman
         </a>
@@ -290,10 +339,11 @@ interface OverProps {
   run: RunState;
   best: number;
   priorBest: number;
+  finds: string[];
   onAgain: () => void;
 }
 
-function Over({ run, best, priorBest, onAgain }: OverProps) {
+function Over({ run, best, priorBest, finds, onAgain }: OverProps) {
   const end = run.over;
   if (!end) return null;
   const time = fmtClock(end.minutes);
@@ -356,6 +406,11 @@ function Over({ run, best, priorBest, onAgain }: OverProps) {
             {obit.survivedBy}
           </li>
         </ul>
+        {finds.length > 0 && (
+          <p className="finds">
+            <b>New in your scrapbook:</b> {finds.join(" · ")}
+          </p>
+        )}
 
         <div className="cta-row">
           <ShareButton
@@ -376,14 +431,17 @@ function Over({ run, best, priorBest, onAgain }: OverProps) {
 
 /* ───────────── the game ───────────── */
 
-type Screen = "title" | "play" | "over";
+type Screen = "title" | "play" | "over" | "book";
 
 export default function Game() {
   const [screen, setScreen] = useState<Screen>("title");
+  const [finds, setFinds] = useState<string[]>([]);
   const [run, setRun] = useState<RunState>(() => newRun());
   const [best, setBest] = useState<number>(loadBest);
   const [priorBest, setPriorBest] = useState(0);
   const [drag, setDrag] = useState<Side | null>(null);
+  const [afterDirs, setAfterDirs] = useState<ReturnType<typeof directionOf> | null>(null);
+  const afterTimer = useRef(0);
   const [hover, setHover] = useState<Side | null>(null);
   const [howto, setHowto] = useState(false);
   const [banner, setBanner] = useState<{ title: string; line: string; key: string } | null>(null);
@@ -423,6 +481,11 @@ export default function Game() {
     setRun(next);
     setDrag(null);
     audio.swipe();
+    setAfterDirs(directionOf(cur, side));
+    window.clearTimeout(afterTimer.current);
+    afterTimer.current = window.setTimeout(() => setAfterDirs(null), 1400);
+    for (const st of next.states) if (!cur.states.some((x) => x.key === st.key)) track("state_entered", { state: st.key, turn: next.turn });
+    for (const st of cur.states) if (!next.states.some((x) => x.key === st.key) && !next.over) track("state_recovered", { state: st.key, turns: st.turns });
     if (next.card.kind === "oracle" && cur.card.kind !== "oracle") audio.vision();
     if (next.flags.includes("blessed") && !cur.flags.includes("blessed")) audio.blessed();
     if (next.over) audio.leave(Boolean(next.over.special));
@@ -435,6 +498,7 @@ export default function Game() {
     }
     if (next.over) {
       const o = next.over;
+      setFinds(record(fromRun(next.used, next.flags, next.theme, o)));
       const ob = buildObit(o, fmtClock(o.minutes));
       track("run_ended", {
         ending: ob.state,
@@ -506,20 +570,26 @@ export default function Game() {
   const foretold = !howto && !ended && run.prophecy?.id === card.id;
   const active: Side | null = ended || howto ? null : (drag ?? hover);
   const dots = active ? previewOf(run, active) : null;
-  const dirs = active ? directionOf(run, active) : null;
+  // Which way each meter went is only revealed once the choice is made.
+  const dirs = active ? null : afterDirs;
   const clock = clockParts(useTween(run.minutes));
   const fail = run.over ? buildObit(run.over, fmtClock(run.over.minutes)) : null;
 
   return (
     <main className="stage">
-      <div className="phone" data-phase={screen === "title" ? 0 : phase}>
+      <div
+        className="phone"
+        data-phase={screen === "title" || screen === "book" ? 0 : phase}
+        data-states={screen !== "play" ? undefined : run.states.map((s) => s.key).join(" ") || undefined}
+      >
         <div className="glow" aria-hidden="true" />
 
-        {screen === "title" && <Title month={new Date().getMonth()} best={best} onStart={start} />}
+        {screen === "title" && <Title month={new Date().getMonth()} best={best} onStart={start} onBook={() => setScreen("book")} />}
+        {screen === "book" && <Scrapbook onClose={() => setScreen("title")} />}
 
-        {screen !== "title" && (
+        {(screen === "play" || screen === "over") && (
           <div className="screen play" aria-hidden={screen === "over" || undefined}>
-            <Hud stats={run.stats} dots={dots} dirs={dirs} />
+            <Hud stats={run.stats} dots={dots} dirs={dirs} states={run.states} />
 
             <div className="clock-row">
               <div className="clock" role="timer" aria-label={`Time: ${fmtClock(run.minutes)}`}>
@@ -621,7 +691,7 @@ export default function Game() {
           </div>
         )}
 
-        {screen === "over" && <Over run={run} best={best} priorBest={priorBest} onAgain={start} />}
+        {screen === "over" && <Over run={run} best={best} priorBest={priorBest} finds={finds} onAgain={start} />}
       </div>
       <p className="desk-hint">Drag the card, or use the left and right arrow keys.</p>
     </main>

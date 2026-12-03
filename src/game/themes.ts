@@ -15,6 +15,9 @@ export const THEMES: Record<ThemeKey, { name: string; line: string }> = {
 
 const YEAR_ROUND: ThemeKey[] = ["birthday", "housewarming", "leaving", "engagement"];
 
+/** Every occasion, in the order the scrapbook lists them. */
+export const OCCASION_ORDER: ThemeKey[] = [...YEAR_ROUND, "xmas", "nye"];
+
 /** Which occasions can come up on this date, with how likely each is. */
 export function themesOn(date: Date): [ThemeKey, number][] {
   const out: [ThemeKey, number][] = YEAR_ROUND.map((t) => [t, 1]);
