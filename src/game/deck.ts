@@ -1466,6 +1466,106 @@ export const DECK: Card[] = [
     left: { label: "Put the cloth down and dance", fx: f(-4, 6, -6, -14) },
     right: { label: "Do the hob as well", fx: f(2, -6, 4, 4) },
   },
+
+  /* ═════════════ SECOND CHANCES · rare, on a state’s very last card ═════════════ */
+  {
+    id: "save_wasted", pool: "arc", saveFor: "sobriety-low", who: "Your body", kind: "save", tag: "Second chance", art: S("speaker", undefined, "must"),
+    text: "Something clicks. From somewhere deep inside, your body produces a second wind. You feel ready. You feel like dancing.",
+    left: { label: "Ride the second wind", fx: f(0, 0, -8, -6), save: true },
+    right: { label: "Let the night take you", fx: f(-4, 4, -4, -4) },
+  },
+  {
+    id: "save_pariah", pool: "arc", saveFor: "cool-low", who: "Someone gorgeous", kind: "save", tag: "Second chance", art: P("hot_f"),
+    text: "Someone genuinely gorgeous laughs at your terrible joke. Loudly. In front of everyone. The whole room recalculates.",
+    left: { label: "Keep them laughing", fx: f(0, 0, 12, 0), save: true },
+    right: { label: "Panic. Compliment their shoes.", fx: f(0, -4, 6, -4) },
+  },
+  {
+    id: "save_sober", pool: "arc", saveFor: "sobriety-high", who: "Dana", kind: "save", tag: "Second chance", art: P("dana", { mood: "smirk", prop: "bottle" }),
+    text: "Dana pulls you into the pantry. “I’ve been saving this for someone who needs it.” It’s a very good bottle.",
+    left: { label: "Accept the pantry gin", fx: f(0, 4, -4, -8), save: true },
+    right: { label: "Politely decline", fx: f(2, -4, 4, 4) },
+  },
+  {
+    id: "save_cool", pool: "arc", saveFor: "cool-high", who: "Your mum", kind: "save", tag: "Second chance", art: S("phone", "mum"),
+    text: "Your mum rings. It goes straight to speaker. She wants to know, in front of everyone, if you’ve eaten.",
+    left: { label: "“Yes, Mum. I’ve eaten.”", fx: f(0, 0, 12, 4), save: true },
+    right: { label: "Decline the call. Stay cool.", fx: f(0, 4, 6, -4) },
+  },
+  {
+    id: "save_invincible", pool: "arc", saveFor: "anxiety-low", who: "A chair", kind: "save", tag: "Second chance", art: S("brain", "tilt", "brick"),
+    text: "You fall off a chair. Nothing broken. Everything humbled. For a moment, lying there, you see your choices clearly.",
+    left: { label: "Stay down a moment. Reflect.", fx: f(0, -4, 0, -8), save: true },
+    right: { label: "Spring up: “MEANT THAT.”", fx: f(0, 6, -4, -6) },
+  },
+  {
+    id: "save_spiral", pool: "arc", saveFor: "anxiety-high", who: "Kevin", kind: "save", tag: "Second chance", art: S("cat", undefined, "sky"),
+    text: "Kevin the cat climbs onto your lap, turns round three times and purrs. The room gets very far away, in a good way.",
+    left: { label: "Let Kevin do his work", fx: f(4, -4, 0, 4), save: true },
+    right: { label: "Gently move Kevin", fx: f(0, 0, 4, 0) },
+  },
+  {
+    id: "save_shameless", pool: "arc", saveFor: "dignity-low", who: "The garden", kind: "save", tag: "Second chance", art: S("bath", undefined, "teal"),
+    text: "Somebody has fallen into the paddling pool in the garden. Everyone runs outside. Nobody will ever remember what you did.",
+    left: { label: "Help fish them out", fx: f(0, -6, 0, 6), save: true },
+    right: { label: "Film it", fx: f(0, 6, 0, -6) },
+  },
+  {
+    id: "save_uptight", pool: "arc", saveFor: "dignity-high", who: "The speaker", kind: "save", tag: "Second chance", art: S("speaker", undefined, "rose"),
+    text: "Your song comes on. The one you know every single move to. Your body takes over before your brain can object.",
+    left: { label: "Let your body take over", fx: f(-8, 6, -4, 0), save: true },
+    right: { label: "Sway politely", fx: f(0, -4, 4, 2) },
+  },
+
+  /* ═════════════ JUST FOR YOU · depending on who you came as ═════════════ */
+  {
+    id: "her_pockets", pool: 0, forYou: ["her"], who: "A stranger", kind: "guest", art: P("asker", { mood: "o", brows: "up" }),
+    text: "Someone asks if your dress has pockets. It does. You’ve been waiting all night for someone to ask.",
+    left: { label: "Demonstrate both pockets", fx: f(0, 10, -6, -4) },
+    right: { label: "Just say “yes”, mysteriously", fx: f(0, 6, 4, 4) },
+  },
+  {
+    id: "her_explain", pool: 1, forYou: ["her"], who: "A man", kind: "guest", art: P("founder", { mood: "smile" }),
+    text: "A man is explaining your own job to you. He has the wrong job.",
+    left: { label: "Let him finish. Then correct him.", fx: f(0, 8, 6, 6) },
+    right: { label: "Nod. Save your energy.", fx: f(0, -6, -4, -4) },
+  },
+  {
+    id: "her_summit", pool: 2, forYou: ["her"], who: "The bathroom", kind: "scene", art: S("mirror", undefined, "rose"),
+    text: "The bathroom summit: four women, one bathroom, a full review of the party so far. You have the floor.",
+    left: { label: "Review everyone, ruthlessly", fx: f(0, 10, -6, -8) },
+    right: { label: "Say something nice about everyone", fx: f(0, -4, 4, 8) },
+  },
+  {
+    id: "him_match", pool: 0, forYou: ["him"], who: "A man", kind: "guest", art: P("vest", { mood: "grin" }),
+    text: "Someone wants to know if you saw the match. You didn’t. He tells you all of it anyway.",
+    left: { label: "React to every goal", fx: f(0, 6, -4, -6) },
+    right: { label: "“I don’t really follow it.”", fx: f(0, -6, 5, 6) },
+  },
+  {
+    id: "him_shirt", pool: 1, forYou: ["him"], who: "A man in your shirt", kind: "guest", art: P("founder", { mood: "flat" }),
+    text: "A man has your exact shirt on. You’ve both noticed. Neither of you has said anything.",
+    left: { label: "Ask for a photo together", fx: f(0, 8, -6, -6) },
+    right: { label: "Keep your jacket on all night", fx: f(0, -6, 6, 4) },
+  },
+  {
+    id: "him_lift", pool: 2, forYou: ["him"], who: "The garden", kind: "scene", art: S("moon", undefined, "moss"),
+    text: "The lads in the garden are trying to lift the barbecue. For no reason. They’re looking at you.",
+    left: { label: "Lift with your legs", fx: f(0, 10, -6, -8) },
+    right: { label: "Supervise from the step", fx: f(0, -6, 4, 6) },
+  },
+  {
+    id: "them_stars", pool: 1, forYou: ["them"], who: "A stranger", kind: "guest", art: P("asker", { mood: "grin" }),
+    text: "Someone asks your star sign, then tells you what you’re like. They’re about forty per cent right.",
+    left: { label: "Tell them theirs, wrongly, with confidence", fx: f(0, 8, -4, -6) },
+    right: { label: "Nod along", fx: f(0, -5, 4, 4) },
+  },
+  {
+    id: "them_giving", pool: 2, forYou: ["them"], who: "A stranger", kind: "guest", art: P("nice", { mood: "o" }),
+    text: "A stranger tells you your outfit is “giving”. They don’t say what it’s giving. You don’t ask.",
+    left: { label: "“Thank you. It is.”", fx: f(0, 10, -4, -4) },
+    right: { label: "Ask what it’s giving", fx: f(0, -6, 6, 4) },
+  },
 ];
 
 export const CARD_BY_ID: Record<string, Card> = Object.fromEntries(DECK.map((c) => [c.id, c]));

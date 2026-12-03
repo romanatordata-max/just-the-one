@@ -71,6 +71,16 @@ const PEOPLE: Record<PersonKey, Face> = {
   jess: { skin: 0, hair: "#E0B04A", style: "long", top: C.teal, tone: "sky", mood: "smile", brows: "up" },
   marco: { skin: 2, hair: ink, style: "flat", top: ink, tone: "plum", mood: "smirk", facial: "stache", prop: "wine" },
   bev: { skin: 4, hair: "#B8622C", style: "curly", top: C.rose, tone: "must", mood: "grin", brows: "up", prop: "mic" },
+  kyle_f: { skin: 1, hair: "#4A3222", style: "long", top: C.paper, tone: "cobalt", mood: "grin", prop: "shot" },
+  gareth_f: { skin: 0, hair: "#B8622C", style: "bob", top: C.sand, tone: "moss", mood: "grin" },
+  desmond_f: { skin: 4, hair: ink, style: "curly", top: C.must, tone: "plum", mood: "smile", brows: "up", glasses: true, prop: "mic" },
+  marcus_f: { skin: 2, hair: "#2E211A", style: "bun", top: C.brick, tone: "must", mood: "smirk", brows: "angry" },
+  bev_m: { skin: 4, hair: "#B8622C", style: "flat", top: C.rose, tone: "must", mood: "grin", brows: "up", prop: "mic", facial: "stache" },
+  vest_f: { skin: 1, hair: "#2E211A", style: "long", top: C.paper, tone: "teal", mood: "grin", prop: "vest" },
+  founder_f: { skin: 4, hair: ink, style: "bun", top: C.moss, tone: "mint", mood: "grin", brows: "up" },
+  sam_m: { skin: 3, hair: "#B8622C", style: "side", top: C.mint, tone: "rose", mood: "grin", brows: "up", facial: "beard" },
+  hot_f: { skin: 2, hair: "#2E211A", style: "long", top: C.rose, tone: "plum", mood: "smirk", brows: "up" },
+  hot_m: { skin: 1, hair: ink, style: "side", top: C.night, tone: "plum", mood: "smirk", brows: "up", facial: "beard" },
 };
 
 const FRINGE = "M56 94Q50 42 100 42Q150 42 144 94Q134 64 100 64Q66 64 56 94Z";
@@ -466,6 +476,14 @@ const SCENES: Record<SceneKey, { tone: Tone; draw: (v?: string) => ReactNode }> 
             <text x="100" y="108" {...txt(34, C.must)}>{v.slice(1)}×</text>
             <rect x="68" y="124" width="64" height="24" rx="12" fill={v === "x1.2" ? C.teal : C.tang} />
             <text x="100" y="140.5" {...txt(11, ink)}>{v === "x1.2" ? "FINE" : "🔥 HOT"}</text>
+          </>
+        )}
+        {v === "mum" && (
+          <>
+            <circle cx="100" cy="92" r="22" fill={C.rose} />
+            <text x="100" y="100" {...txt(20, C.paper)}>M</text>
+            <text x="100" y="140" {...txt(16)}>Mum</text>
+            <circle cx="80" cy="170" r="9" fill={C.mint} /><circle cx="120" cy="170" r="9" fill={C.rose} />
           </>
         )}
         {v === "bus" && (

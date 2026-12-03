@@ -13,6 +13,11 @@ export const RECOVER_LOW = 25;
 export const RECOVER_HIGH = 75;
 /** A state drags its meter further over the edge each card, so getting out takes a real choice. */
 export const UNDERTOW = 4;
+/** Chance a save card turns up on a state's last card (at most one save offered per night). */
+export const SAVE_CHANCE = 0.25;
+/** Where a save puts the meter back. */
+export const SAFE_LOW = 40;
+export const SAFE_HIGH = 60;
 
 export interface ActiveState {
   key: StateKey;

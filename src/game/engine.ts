@@ -1,7 +1,9 @@
 import { CARD_BY_ID, DECK } from "./deck";
 import { ORACLE_CHANCE, ORACLE_TURNS, oracleCard } from "./oracle";
 import type { Prophecy } from "./oracle";
-import { RECOVER_HIGH, RECOVER_LOW, STATE_INFO, STATE_LIMIT, UNDERTOW, stateKey } from "./states";
+import { RECOVER_HIGH, RECOVER_LOW, SAFE_HIGH, SAFE_LOW, SAVE_CHANCE, STATE_INFO, STATE_LIMIT, UNDERTOW, stateKey } from "./states";
+import { DEFAULT_PROFILE, makeCast } from "./cast";
+import type { Cast, Profile } from "./cast";
 import type { ActiveState } from "./states";
 import { STATS } from "./types";
 import type { Card, Cond, Fx, Phase, Side, SpecialEnd, StatKey, ThemeKey } from "./types";
@@ -63,6 +65,8 @@ export interface RunState {
   escapes: number;
   /** escapes made with at least one card to spare */
   cleanEscapes: number;
+  /** who you are and who's at the party (see cast.ts) */
+  cast: Cast;
 }
 
 export type Dot = "s" | "l" | null;
@@ -192,7 +196,7 @@ function pick<T>(items: T[], weight: (t: T) => number, rng: Rng): T {
 
 type DrawState = Pick<
   RunState,
-  "minutes" | "turn" | "used" | "pending" | "card" | "stats" | "flags" | "theme" | "prophecy" | "oracleSeen" | "oracleAt" | "states"
+  "minutes" | "turn" | "used" | "pending" | "card" | "stats" | "flags" | "theme" | "prophecy" | "oracleSeen" | "oracleAt" | "states" | "cast"
 >;
 
 function holds(cond: Cond | undefined, run: DrawState): boolean {
@@ -239,6 +243,13 @@ function drawRaw(
   let used = run.used;
   const pending = [...run.pending];
 
+  // 0. On a state's very last card, once a night at most, a second chance may turn up.
+  const lastCard = run.states.find((s) => s.turns === STATE_LIMIT - 1);
+  if (lastCard && !used.some((id) => id.startsWith("save_")) && rng() < SAVE_CHANCE) {
+    const save = DECK.find((c) => c.saveFor === lastCard.key);
+    if (save) return { card: save, used: [...used, save.id], pending };
+  }
+
   // 1. A follow-up that has come due always jumps the queue.
   const dueAt = pending.findIndex((p) => {
     const c = CARD_BY_ID[p.id];
@@ -258,6 +269,8 @@ function drawRaw(
   // 3. Otherwise a fresh card from this phase, with the odd evergreen mixed in.
   const ok = (c: Card) =>
     !used.includes(c.id) &&
+    !c.saveFor &&
+    (!c.forYou || c.forYou.includes(run.cast.you)) &&
     (!c.theme || c.theme === run.theme) &&
     !(run.theme && c.notIn?.includes(run.theme)) &&
     holds(c.when, run);
@@ -290,7 +303,7 @@ function drawRaw(
   return { card, used: [...used, card.id], pending };
 }
 
-export function newRun(rng: Rng = Math.random, theme: ThemeKey | null = null): RunState {
+export function newRun(rng: Rng = Math.random, theme: ThemeKey | null = null, profile: Profile = DEFAULT_PROFILE): RunState {
   const [lo, hi] = ORACLE_TURNS;
   const oracleAt = rng() < ORACLE_CHANCE ? lo + Math.floor(rng() * (hi - lo + 1)) : null;
   const blank: RunState = {
@@ -314,6 +327,7 @@ export function newRun(rng: Rng = Math.random, theme: ThemeKey | null = null): R
     stateCards: 0,
     escapes: 0,
     cleanEscapes: 0,
+    cast: makeCast(profile, rng),
   };
   const first = draw(blank, rng);
   return { ...blank, used: first.used, card: first.card };
@@ -369,6 +383,15 @@ export function choose(run: RunState, side: Side, rng: Rng = Math.random): RunSt
     if (inState) raw += inState.end === "low" ? -UNDERTOW : UNDERTOW;
     if (flags.includes("blessed") && !run.flags.includes("blessed")) raw = Math.round(raw + (50 - raw) * BLESSING);
     stats[k] = clamp(raw, 0, 100);
+  }
+
+  // A second chance: the state's meter snaps back to safe ground (and counts as an escape below).
+  if (choice.save && run.card.saveFor) {
+    const s = run.states.find((x) => x.key === run.card.saveFor);
+    if (s) {
+      stats[s.stat] = s.end === "low" ? SAFE_LOW : SAFE_HIGH;
+      flags = [...flags, "saved", `save:${s.key}`];
+    }
   }
 
   // States: age the ones you're in, let go of any you've pulled back from, tip into new ones.

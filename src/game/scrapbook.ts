@@ -18,7 +18,7 @@ export interface Entry {
 
 /** A storyline counts once you reach any of its final cards. */
 export const STORIES: (Entry & { done: string[] })[] = [
-  { id: "gareth", name: "The man who knows your name", done: ["gareth_gossip", "gareth_dave"] },
+  { id: "gareth", name: "The stranger who knows your name", done: ["gareth_gossip", "gareth_dave"] },
   { id: "hummus", name: "Hummus wars", done: ["marcus_count", "cheese_shop"] },
   { id: "coat", name: "The coat", done: ["coat_pile", "coat_leaving"] },
   { id: "gerald", name: "Gerald’s gin", done: ["gerald_drink"] },
@@ -26,7 +26,7 @@ export const STORIES: (Entry & { done: string[] })[] = [
   { id: "kyle", name: "Shot buddy", done: ["kyle_cry", "kyle_chant"] },
   { id: "song", name: "One song", done: ["priya_knows"] },
   { id: "soap", name: "The shell soap", done: ["soap_inquiry"] },
-  { id: "desmond", name: "Desmond’s podcast", done: ["desmond_live"] },
+  { id: "desmond", name: "The podcast", done: ["desmond_live"] },
   { id: "keys", name: "The keys", done: ["keys_found"] },
   { id: "clive", name: "Clive is here", done: ["uber_clive"] },
   { id: "marco", name: "Marco", done: ["marco_exit"] },
@@ -70,6 +70,17 @@ export const RARE: Entry[] = [
   { id: "rare_ghost", name: "The ghost" },
 ];
 
+export const SAVES: Entry[] = [
+  { id: "sobriety-low", name: "Second wind" },
+  { id: "cool-low", name: "The gorgeous stranger" },
+  { id: "sobriety-high", name: "Dana’s pantry gin" },
+  { id: "cool-high", name: "Mum on speaker" },
+  { id: "anxiety-low", name: "Off the chair" },
+  { id: "anxiety-high", name: "Kevin’s purr" },
+  { id: "dignity-low", name: "The paddling pool" },
+  { id: "dignity-high", name: "Your song" },
+];
+
 export const STATES: Entry[] = (Object.keys(STATE_INFO) as StateKey[]).map((k) => ({ id: k, name: STATE_INFO[k].name }));
 
 export const OCCASIONS: Entry[] = OCCASION_ORDER.map((t) => ({ id: t, name: THEMES[t].name }));
@@ -78,6 +89,7 @@ export const SECTIONS = [
   { key: "stories", title: "Stories", items: STORIES as Entry[] },
   { key: "endings", title: "Endings", items: ENDINGS },
   { key: "states", title: "States", items: STATES },
+  { key: "saves", title: "Second chances", items: SAVES },
   { key: "rare", title: "Rare moments", items: RARE },
   { key: "occasions", title: "Occasions", items: OCCASIONS },
 ] as const;
@@ -86,7 +98,7 @@ export type SectionKey = (typeof SECTIONS)[number]["key"];
 export type Book = Record<SectionKey, string[]>;
 
 const KEY = "just-the-one.scrapbook";
-const empty = (): Book => ({ stories: [], endings: [], states: [], rare: [], occasions: [] });
+const empty = (): Book => ({ stories: [], endings: [], states: [], saves: [], rare: [], occasions: [] });
 
 export function loadBook(): Book {
   try {
@@ -135,6 +147,7 @@ export function fromRun(seen: string[], flags: string[], theme: string | null, e
       ...(flags.includes("oracle_dog") ? ["oracle_dog"] : []),
     ],
     states: flags.filter((f) => f.startsWith("state:")).map((f) => f.slice(6)),
+    saves: flags.filter((f) => f.startsWith("save:")).map((f) => f.slice(5)),
     occasions: theme ? [theme] : [],
     endings: ending ? [ending.special ?? `${ending.stat}-${ending.end}`] : [],
   };

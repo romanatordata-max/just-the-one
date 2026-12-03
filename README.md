@@ -36,3 +36,14 @@ Vercel picks this up as a Vite project: build command `npm run build`, output di
 | `src/game/themes.ts` | the occasions, their names and which months they run |
 | `src/game/daily.ts` | share text |
 | `src/components/` | UI: game screens, card swiping, HUD, art, the house |
+
+## Who you are
+
+First play asks **Who's going to Dana's?** (Her / Him / Them) and **And you're into…** (Men / Women / Anyone), saved and changeable from the home screen.
+Your crowd mirrors you (Kyle/Kayleigh, Gareth/Gemma, Desmond/Delia, Marcus/Marcia, Bev/Bez, the vest, the founder); with Them it's random each night.
+Sam and the gorgeous stranger follow who you're into. The "Dave" joke becomes Debs or Dee. A few cards are only for Her, Him or Them. See `src/game/cast.ts`.
+
+## Second chances
+
+On a state's very last card there's a 25% chance (once a night) of a save card: take it and the meter snaps back to safe ground (+250 pts, new scrapbook section).
+Roughly one night in nine sees one.

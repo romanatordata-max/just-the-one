@@ -7,6 +7,8 @@ import { pickTheme, THEMES } from "../game/themes";
 import { STATE_INFO, STATE_LIMIT, stateKey } from "../game/states";
 import { found, fromRun, loadBook, record, SECTIONS, total } from "../game/scrapbook";
 import { scoreRun, starString } from "../game/score";
+import { castCard, castText } from "../game/cast";
+import type { Cast, Into, Profile, Pronoun } from "../game/cast";
 import { STATS } from "../game/types";
 import type { Card, Kind, Side } from "../game/types";
 import { Art, C, toneOf } from "./Art";
@@ -70,6 +72,7 @@ const KIND: Record<Kind, { label: string; color: string }> = {
   phone: { label: "Phone", color: "#AEB8FF" },
   brain: { label: "Inner voice", color: C.tang },
   oracle: { label: "A vision", color: "#FFD86B" },
+  save: { label: "Second chance", color: "#FFD86B" },
 };
 
 /* ───────────── how to play: shown once, as the first card ───────────── */
@@ -253,6 +256,75 @@ interface TitleProps {
   best: number;
   onStart: () => void;
   onBook: () => void;
+  onSetup: () => void;
+  profile: Profile | null;
+}
+
+/* ───────────── who you are ───────────── */
+
+const PROFILE_KEY = "just-the-one.profile";
+
+function loadProfile(): Profile | null {
+  try {
+    const p = JSON.parse(window.localStorage.getItem(PROFILE_KEY) ?? "null") as Profile | null;
+    return p && ["her", "him", "them"].includes(p.you) && ["men", "women", "anyone"].includes(p.into) ? p : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveProfile(p: Profile) {
+  try {
+    window.localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+  } catch {
+    /* fine: we'll just ask again next time */
+  }
+}
+
+const YOU_LABEL: Record<Pronoun, string> = { her: "Her", him: "Him", them: "Them" };
+const INTO_LABEL: Record<Into, string> = { men: "Men", women: "Women", anyone: "Anyone" };
+
+/** Obituary text, rewritten for tonight's cast (names, the nickname). */
+function castObit<T extends { headline: string; body: string; survivedBy: string; cause: string }>(o: T, cast: Cast): T {
+  return { ...o, headline: castText(o.headline, cast), body: castText(o.body, cast), survivedBy: castText(o.survivedBy, cast), cause: castText(o.cause, cast) };
+}
+
+function Setup({ initial, onDone, onBack }: { initial: Profile | null; onDone: (p: Profile) => void; onBack?: () => void }) {
+  const [you, setYou] = useState<Pronoun | null>(initial?.you ?? null);
+  const [into, setInto] = useState<Into>(initial?.into ?? "anyone");
+  return (
+    <div className="screen setup">
+      {onBack && (
+        <button type="button" className="book-back" onClick={onBack} aria-label="Back">
+          ←
+        </button>
+      )}
+      <div className="setup-q">
+        <h2>Who’s going to Dana’s?</h2>
+        <div className="setup-opts" role="radiogroup" aria-label="Who's going to Dana's?">
+          {(["her", "him", "them"] as Pronoun[]).map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={you === k} data-on={you === k || undefined} onClick={() => setYou(k)}>
+              {YOU_LABEL[k]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="setup-q">
+        <h2>And you’re into…</h2>
+        <div className="setup-opts" role="radiogroup" aria-label="And you're into">
+          {(["men", "women", "anyone"] as Into[]).map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={into === k} data-on={into === k || undefined} onClick={() => setInto(k)}>
+              {INTO_LABEL[k]}
+            </button>
+          ))}
+        </div>
+        <p className="setup-note">Your crowd at the party follows who you are. You can change this any time.</p>
+      </div>
+      <button type="button" className="cta" disabled={!you} onClick={() => you && onDone({ you, into })}>
+        {initial ? "Save" : "Let’s go"}
+      </button>
+    </div>
+  );
 }
 
 /* ───────────── the scrapbook ───────────── */
@@ -301,7 +373,7 @@ function Scrapbook({ onClose }: { onClose: () => void }) {
 const DOOR_MS = 750;
 const FADE_MS = 900;
 
-function Title({ month, best, onStart, onBook }: TitleProps) {
+function Title({ month, best, onStart, onBook, onSetup, profile }: TitleProps) {
   const [phase, setPhase] = useState<"idle" | "door" | "fade">("idle");
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
@@ -309,6 +381,10 @@ function Title({ month, best, onStart, onBook }: TitleProps) {
   const go = () => {
     if (phase !== "idle") return;
     audio.unlock();
+    if (!profile) {
+      onSetup();
+      return;
+    }
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       onStart();
       return;
@@ -352,9 +428,16 @@ function Title({ month, best, onStart, onBook }: TitleProps) {
         <button type="button" className="cta" onClick={go} disabled={phase !== "idle"}>
           Go on then!
         </button>
-        <button type="button" className="book-link" onClick={onBook}>
-          Scrapbook · {found(loadBook())}/{total}
-        </button>
+        <div className="home-links">
+          <button type="button" className="book-link" onClick={onBook}>
+            Scrapbook · {found(loadBook())}/{total}
+          </button>
+          {profile && (
+            <button type="button" className="book-link" onClick={onSetup}>
+              Playing as {YOU_LABEL[profile.you]}
+            </button>
+          )}
+        </div>
         <a className="credit" href="https://david-roman-portfolio.vercel.app" target="_blank" rel="noopener">
           A game by David Roman
         </a>
@@ -377,12 +460,13 @@ function Over({ run, best, priorBest, priorScore, finds, onAgain, onMenu }: Over
   const end = run.over;
   if (!end) return null;
   const time = fmtClock(end.minutes);
-  const obit = buildObit(end, time);
+  const obit = castObit(buildObit(end, time), run.cast);
   const score = scoreRun(run);
   const bestNight = score.total > priorScore && priorScore > 0;
   const latestYet = end.minutes > priorBest;
   // Labels that already quote someone ("“Heyyy… buddy.”") or contain a quote keep their own marks.
-  const decision = /[“"]/.test(end.lastChoice) ? end.lastChoice : `“${end.lastChoice}”`;
+  const last = castText(end.lastChoice, run.cast);
+  const decision = /[“"]/.test(last) ? last : `“${last}”`;
   return (
     <div className="over" role="dialog" aria-modal="true" aria-labelledby="obit-head">
       <article className="clip">
@@ -477,11 +561,12 @@ function Over({ run, best, priorBest, priorScore, finds, onAgain, onMenu }: Over
 
 /* ───────────── the game ───────────── */
 
-type Screen = "title" | "play" | "over" | "book";
+type Screen = "title" | "play" | "over" | "book" | "setup" | "setup-first";
 
 export default function Game() {
   const [screen, setScreen] = useState<Screen>("title");
   const [finds, setFinds] = useState<string[]>([]);
+  const [profile, setProfile] = useState<Profile | null>(loadProfile);
   const [run, setRun] = useState<RunState>(() => newRun());
   const [best, setBest] = useState<number>(loadBest);
   const [priorBest, setPriorBest] = useState(0);
@@ -505,7 +590,7 @@ export default function Game() {
     audio.unlock();
     audio.enterParty(0);
     const theme = pickTheme(new Date(), Math.random);
-    const fresh = newRun(rngRef.current, theme);
+    const fresh = newRun(rngRef.current, theme, loadProfile() ?? undefined);
     runRef.current = fresh;
     setRun(fresh);
     setPriorBest(loadBest());
@@ -616,7 +701,7 @@ export default function Game() {
   }, [screen, start]);
 
   const phase = phaseAt(run.minutes);
-  const card = howto ? HOWTO_CARD : run.card;
+  const card = howto ? HOWTO_CARD : castCard(run.card, run.cast);
   const kind = KIND[card.kind];
   const foretold = !howto && !ended && run.prophecy?.id === card.id;
   const active: Side | null = ended || howto ? null : (drag ?? hover);
@@ -624,18 +709,40 @@ export default function Game() {
   // Which way each meter went is only revealed once the choice is made.
   const dirs = active ? null : afterDirs;
   const clock = clockParts(useTween(run.minutes));
-  const fail = run.over ? buildObit(run.over, fmtClock(run.over.minutes)) : null;
+  const fail = run.over ? castObit(buildObit(run.over, fmtClock(run.over.minutes)), run.cast) : null;
 
   return (
     <main className="stage">
       <div
         className="phone"
-        data-phase={screen === "title" || screen === "book" ? 0 : phase}
+        data-phase={screen === "play" || screen === "over" ? phase : 0}
         data-states={screen !== "play" ? undefined : run.states.map((s) => s.key).join(" ") || undefined}
       >
         <div className="glow" aria-hidden="true" />
 
-        {screen === "title" && <Title month={new Date().getMonth()} best={best} onStart={start} onBook={() => setScreen("book")} />}
+        {screen === "title" && (
+          <Title
+            month={new Date().getMonth()}
+            best={best}
+            profile={profile}
+            onStart={start}
+            onBook={() => setScreen("book")}
+            onSetup={() => setScreen(profile ? "setup" : "setup-first")}
+          />
+        )}
+        {(screen === "setup" || screen === "setup-first") && (
+          <Setup
+            initial={profile}
+            onBack={screen === "setup" ? () => setScreen("title") : undefined}
+            onDone={(p) => {
+              saveProfile(p);
+              setProfile(p);
+              track("profile_set", { you: p.you, into: p.into });
+              if (screen === "setup-first") start();
+              else setScreen("title");
+            }}
+          />
+        )}
         {screen === "book" && <Scrapbook onClose={() => setScreen("title")} />}
 
         {(screen === "play" || screen === "over") && (
@@ -665,7 +772,7 @@ export default function Game() {
               </div>
             </div>
 
-            <div className="prompt" aria-live="polite" data-vision={card.kind === "oracle" || foretold || undefined}>
+            <div className="prompt" aria-live="polite" data-vision={card.kind === "oracle" || card.kind === "save" || foretold || undefined}>
               <div className="kicker">
                 <span className="tag" style={{ background: howto ? "var(--paper)" : foretold ? "#FFD86B" : kind.color }}>
                   {howto ? "First time?" : foretold ? "Foretold" : (card.tag ?? kind.label)}

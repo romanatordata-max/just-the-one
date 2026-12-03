@@ -16,6 +16,7 @@ const PTS = {
   rare: 300,
   vision: 250,
   blessed: 200,
+  saved: 250,
   moment: 80,
   stateCard: 110,
   escape: 220,
@@ -24,7 +25,7 @@ const PTS = {
 };
 
 /** Flags that mark a memorable moment (not bookkeeping like states or the vision). */
-const BORING = /^(state:|oracle_|blessed|defied)/;
+const BORING = /^(state:|save:|saved|oracle_|blessed|defied)/;
 
 export interface Score {
   total: number;
@@ -66,7 +67,7 @@ export function scoreRun(run: RunState): Score {
   const parts = [
     { label: "Time", pts: Math.round(Math.min(minutes, 360) * PTS.perMinute + Math.max(0, minutes - 360) * PTS.perMinuteLate) },
     { label: "Stories", pts: stories * PTS.story },
-    { label: "Moments", pts: moments * PTS.moment + rare * PTS.rare + vision * PTS.vision + (run.flags.includes("blessed") ? PTS.blessed : 0) },
+    { label: "Moments", pts: moments * PTS.moment + rare * PTS.rare + vision * PTS.vision + (run.flags.includes("blessed") ? PTS.blessed : 0) + (run.flags.includes("saved") ? PTS.saved : 0) },
     { label: "Risk", pts: run.stateCards * PTS.stateCard + run.escapes * PTS.escape + run.cleanEscapes * PTS.cleanEscape },
     { label: "Exit", pts: special },
   ].filter((p) => p.pts > 0);
