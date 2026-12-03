@@ -568,12 +568,13 @@ body {
   font-style: italic;
   letter-spacing: -0.02em;
   line-height: 1;
-  vertical-align: 0.28em;
+  vertical-align: 0.36em;
   color: var(--accent);
 }
 .lede {
   margin: 1.8cqh 0 0;
-  max-width: 28ch;
+  max-width: none;
+  white-space: nowrap;
   font-family: var(--font-voice);
   font-size: clamp(15px, 4.7cqw, 22px);
   line-height: 1.28;
@@ -1162,3 +1163,29 @@ body {
 .setup-note { margin: 3cqw 0 0; text-align: center; color: var(--dim); font-size: clamp(12px, 3.4cqw, 14px); }
 .screen.setup .cta[disabled] { opacity: 0.45; cursor: default; }
 .home-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 3cqw; }
+
+/* ───────────── the start button: a slow, warm pulse and a sheen that sweeps across ───────────── */
+.cta-glow { position: relative; overflow: hidden; isolation: isolate; }
+.cta-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.55) 48%, transparent 66%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cta-glow:not([disabled]) { animation: cta-pulse 2.4s ease-in-out infinite; }
+  .cta-glow:not([disabled])::after { animation: cta-sheen 3.6s ease-in-out 1s infinite; }
+}
+.cta-glow:not([disabled]) { box-shadow: 0 0 22px rgba(255, 200, 90, 0.35); }
+@keyframes cta-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 16px rgba(255, 200, 90, 0.25), 0 0 0 0 rgba(255, 200, 90, 0.45); }
+  50% { transform: scale(1.025); box-shadow: 0 0 34px rgba(255, 200, 90, 0.55), 0 0 0 7px rgba(255, 200, 90, 0); }
+}
+@keyframes cta-sheen {
+  0% { transform: translateX(-120%); }
+  45%, 100% { transform: translateX(120%); }
+}
+.cta-glow:active { animation: none; transform: scale(0.98); }

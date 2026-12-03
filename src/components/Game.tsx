@@ -406,7 +406,9 @@ function Title({ month, best, onStart, onBook, onSetup, profile }: TitleProps) {
         <em>the</em> One
       </h1>
       <p className="lede">
-        9 PM, Dana’s house party. You said you’d be home by eleven.
+        9 PM, Dana’s house party.
+        <br />
+        You said you’d be home by eleven.
       </p>
 
       <House month={month} open={phase !== "idle"} />
@@ -425,7 +427,7 @@ function Title({ month, best, onStart, onBook, onSetup, profile }: TitleProps) {
             "A new party every night."
           )}
         </p>
-        <button type="button" className="cta" onClick={go} disabled={phase !== "idle"}>
+        <button type="button" className="cta cta-glow" onClick={go} disabled={phase !== "idle"}>
           Go on then!
         </button>
         <div className="home-links">
