@@ -322,7 +322,7 @@ function Title({ month, best, onStart, onBook }: TitleProps) {
           )}
         </p>
         <button type="button" className="cta" onClick={go} disabled={phase !== "idle"}>
-          Go on then
+          Go on then!
         </button>
         <button type="button" className="book-link" onClick={onBook}>
           Scrapbook · {found(loadBook())}/{total}
