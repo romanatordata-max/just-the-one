@@ -674,6 +674,29 @@ export default function Game() {
     setDrag(null);
     audio.swipe();
     setAfterDirs(directionOf(cur, side));
+    {
+      // Every decision, keyed to the card as written (undoing the random left/right swap).
+      const c = cur.card;
+      const written: Side = c.mirrored ? (side === "left" ? "right" : "left") : side;
+      track("card_choice", {
+        card: c.id,
+        kind: c.kind,
+        pool: String(c.pool),
+        choice: written,
+        label: c[side].label,
+        ended_run: Boolean(next.over),
+        turn: cur.turn,
+        minutes: cur.minutes,
+        clock: fmtClock(cur.minutes),
+        phase: PHASES[phaseAt(cur.minutes)].name,
+        theme: cur.theme ?? "none",
+        you: cur.cast.you,
+        sobriety: cur.stats.sobriety,
+        cool: cur.stats.cool,
+        anxiety: cur.stats.anxiety,
+        dignity: cur.stats.dignity,
+      });
+    }
     window.clearTimeout(afterTimer.current);
     afterTimer.current = window.setTimeout(() => setAfterDirs(null), 1400);
     for (const st of next.states) if (!cur.states.some((x) => x.key === st.key)) track("state_entered", { state: st.key, turn: next.turn });
