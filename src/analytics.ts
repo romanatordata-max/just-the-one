@@ -2,7 +2,7 @@
  * PostHog analytics, shared EU project across David's games. Every event carries
  * `game: "just-the-one"` so it can be told apart from Old Maw and the rest.
  *
- * Only runs on the live site, so local dev and previews don't pollute the data.
+ * Only runs on the live site and only after the player says yes, so local dev and previews don't pollute the data.
  * Loaded with PostHog's standard snippet (no npm dependency).
  */
 
@@ -18,6 +18,8 @@ interface PostHog {
   init: (key: string, opts: Record<string, unknown>) => void;
   capture: (event: string, props?: Props) => void;
   register: (props: Props) => void;
+  opt_out_capturing: () => void;
+  opt_in_capturing: () => void;
 }
 
 declare global {
@@ -27,6 +29,37 @@ declare global {
 }
 
 let ready = false;
+let loaded = false;
+
+const CONSENT_KEY = "jto.analytics.consent.v1"; // "yes" | "no"
+export type Consent = "yes" | "no" | null;
+
+export function getConsent(): Consent {
+  try {
+    const v = localStorage.getItem(CONSENT_KEY);
+    return v === "yes" || v === "no" ? v : null;
+  } catch {
+    return "no";
+  }
+}
+
+/** True where analytics can run at all (the live site), so the consent question only shows there. */
+export const analyticsAvailable = () => LIVE_HOSTS.includes(location.hostname);
+
+export function setConsent(c: "yes" | "no") {
+  try {
+    localStorage.setItem(CONSENT_KEY, c);
+  } catch {
+    /* storage blocked: we just ask again next visit */
+  }
+  if (c === "yes") {
+    initAnalytics();
+    track("analytics_opt_in");
+  } else if (ready) {
+    window.posthog?.opt_out_capturing();
+    ready = false;
+  }
+}
 
 /** PostHog's standard loader: queues calls until the real library arrives. */
 function loadSnippet() {
@@ -38,7 +71,12 @@ function loadSnippet() {
 
 export function initAnalytics() {
   try {
-    if (ready || !LIVE_HOSTS.includes(location.hostname)) return;
+    if (ready || !analyticsAvailable() || getConsent() !== "yes") return;
+    if (loaded) {
+      window.posthog?.opt_in_capturing(); // turned back on after an opt-out this visit
+      ready = true;
+      return;
+    }
     loadSnippet();
     window.posthog?.init(KEY, {
       api_host: HOST,
@@ -46,9 +84,10 @@ export function initAnalytics() {
       person_profiles: "identified_only",
       capture_pageview: true,
       autocapture: false,
+      persistence: "localStorage", // no cookies
     });
     window.posthog?.register({ game: "just-the-one", game_version: GAME_VERSION, mobile: matchMedia("(pointer: coarse)").matches });
-    ready = true;
+    ready = loaded = true;
   } catch {
     /* analytics must never break the game */
   }

@@ -14,7 +14,7 @@ import type { Card, Kind, Side } from "../game/types";
 import { Art, C, toneOf } from "./Art";
 import { Hud, STAT_ICON } from "./Hud";
 import { House } from "./House";
-import { track } from "../analytics";
+import { analyticsAvailable, getConsent, setConsent, track } from "../analytics";
 import { audio } from "../audio";
 import { SwipeCard } from "./SwipeCard";
 import type { SwipeHandle } from "./SwipeCard";
@@ -412,6 +412,11 @@ function Title({ month, best, onStart, onBook, onProfile, profile }: TitleProps)
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
 
   const [asking, setAsking] = useState<null | "first" | "edit">(null);
+  const [consent, setConsentState] = useState(getConsent);
+  const answer = (c: "yes" | "no") => {
+    setConsent(c);
+    setConsentState(c);
+  };
 
   const go = () => {
     if (phase !== "idle" || asking) return;
@@ -469,6 +474,13 @@ function Title({ month, best, onStart, onBook, onProfile, profile }: TitleProps)
         <button type="button" className="cta cta-glow" onClick={go} disabled={phase !== "idle"}>
           Go on then!
         </button>
+        {analyticsAvailable() && consent === null && (
+          <p className="best-line" role="group" aria-label="Anonymous play data">
+            Share anonymous play data to help balance the game?{" "}
+            <button type="button" className="book-link" onClick={() => answer("yes")}>Sure</button>
+            <button type="button" className="book-link" onClick={() => answer("no")}>No thanks</button>
+          </p>
+        )}
         <div className="home-links">
           <button type="button" className="book-link" onClick={onBook}>
             Scrapbook · {found(loadBook())}/{total}
@@ -476,6 +488,11 @@ function Title({ month, best, onStart, onBook, onProfile, profile }: TitleProps)
           {profile && (
             <button type="button" className="book-link" onClick={() => setAsking("edit")}>
               Playing as {YOU_LABEL[profile.you]}
+            </button>
+          )}
+          {analyticsAvailable() && consent !== null && (
+            <button type="button" className="book-link" aria-pressed={consent === "yes"} onClick={() => answer(consent === "yes" ? "no" : "yes")}>
+              Play data: {consent === "yes" ? "on" : "off"}
             </button>
           )}
         </div>
