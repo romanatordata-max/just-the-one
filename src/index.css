@@ -1044,7 +1044,10 @@ body {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+  position: relative;
 }
+/* Invisible 6px above and below: a 44px-tall tap area without moving the layout. */
+.book-link::after { content: ""; position: absolute; inset: -6px 0; }
 .screen.book { padding-top: calc(env(safe-area-inset-top, 0px) + 3cqw); gap: 0; }
 .book-head {
   display: grid;
