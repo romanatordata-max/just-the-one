@@ -39,7 +39,7 @@ Vercel picks this up as a Vite project: build command `npm run build`, output di
 
 ## Who you are
 
-First play asks **Who's going to Dana's?** (Her / Him / Them) and **And you're into…** (Men / Women / Anyone), saved and changeable from the home screen.
+First play asks "Who's going to Dana's?" (Her / Him / Them) and "And you're into…" (Men / Women / Anyone), saved and changeable from the home screen.
 Your crowd mirrors you (Kyle/Kayleigh, Gareth/Gemma, Desmond/Delia, Marcus/Marcia, Bev/Bez, the vest, the founder); with Them it's random each night.
 Sam and the gorgeous stranger follow who you're into. The "Dave" joke becomes Debs or Dee. A few cards are only for Her, Him or Them. See `src/game/cast.ts`.
 
