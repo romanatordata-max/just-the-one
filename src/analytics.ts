@@ -85,6 +85,7 @@ export function initAnalytics() {
       capture_pageview: true,
       autocapture: false,
       persistence: "localStorage", // no cookies
+      disable_session_recording: true, // on for the whole PostHog project, but players here only agree to play data
     });
     window.posthog?.register({ game: "just-the-one", game_version: GAME_VERSION, mobile: matchMedia("(pointer: coarse)").matches });
     ready = loaded = true;
