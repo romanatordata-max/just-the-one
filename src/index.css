@@ -1105,6 +1105,9 @@ body {
   font-family: var(--font-voice);
   font-weight: 600;
 }
+.book-section p { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.45; text-wrap: pretty; }
+.book-section p + p { margin-top: 10px; }
+.book-section a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .book-foot { margin: 5cqw 0 0; font-family: var(--font-voice); font-size: clamp(12px, 3.4cqw, 15px); color: rgba(27, 22, 34, 0.7); }
 .finds {
   margin: 2cqw 0 0;

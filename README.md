@@ -37,6 +37,11 @@ Vercel picks this up as a Vite project: build command `npm run build`, output di
 | `src/game/daily.ts` | share text |
 | `src/components/` | UI: game screens, card swiping, HUD, art, the house |
 
+## Play data
+
+The live site asks once whether players will share anonymous play data, and sends nothing unless they say yes. Events go to the PostHog project shared with David's other games, through `/ingest` on this site (see `vercel.json`). Screen recording is off.
+What players are told is the privacy notice, `Privacy` in `src/components/Game.tsx`. Update it if you change what's sent, move off PostHog's free plan (which keeps events for a year), or change the contact address.
+
 ## Who you are
 
 First play asks "Who's going to Dana's?" (Her / Him / Them) and "And you're into…" (Men / Women / Anyone), saved and changeable from the home screen.

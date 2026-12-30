@@ -256,6 +256,7 @@ interface TitleProps {
   best: number;
   onStart: () => void;
   onBook: () => void;
+  onPrivacy: () => void;
   onProfile: (p: Profile) => void;
   profile: Profile | null;
 }
@@ -402,11 +403,66 @@ function Scrapbook({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** What players are told about their data. Keep it true: see "Play data" in the README. */
+function Privacy({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="screen book">
+      <header className="book-head">
+        <button type="button" className="book-back" onClick={onClose} aria-label="Back">
+          ←
+        </button>
+        <h2>Privacy</h2>
+      </header>
+      <div className="book-pages" tabIndex={0} role="region" aria-label="Privacy notice">
+        <section className="book-section">
+          <p>David Roman makes this game. It only sends him play data if you say yes, and you can change your mind at any time.</p>
+        </section>
+        <section className="book-section">
+          <h3>If you say yes</h3>
+          <p>The game sends the choices you make on each card, how your nights go, your score and whether you tap Share.</p>
+          <p>It sends who you’re playing as and who you’re into. That’s what you picked when you first played.</p>
+          <p>
+            It also sends your browser, type of phone or computer, screen size, time zone, how fast the page loads, which site you came from and
+            your rough location, such as your town.
+          </p>
+          <p>A random ID links your visits. Your name, email and IP address aren’t stored, and your screen isn’t recorded.</p>
+          <p>
+            It’s for balancing the game. It’s never sold or used for ads. A company called PostHog stores it for David in Germany, for about a
+            year.
+          </p>
+        </section>
+        <section className="book-section">
+          <h3>To stop it, see it or delete it</h3>
+          <p>Tap “Play data: on” on the first screen to turn it off.</p>
+          <p>
+            To see or delete what’s been sent, email{" "}
+            <a href="mailto:daviddmroman@gmail.com?subject=Just%20the%20One%20privacy">daviddmroman@gmail.com</a> and say when you played and on
+            what, so he can find it.
+          </p>
+          <p>
+            If you’re not happy with the answer, you can complain to the{" "}
+            <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">
+              ICO
+            </a>
+            .
+          </p>
+        </section>
+        <section className="book-section">
+          <h3>Whatever you answer</h3>
+          <p>Your best night, your scrapbook and who you play as are saved in your own browser. Clearing this site’s data deletes them.</p>
+          <p>Vercel, an American company, hosts the game. It sees your IP address when the page loads, as any website’s host does.</p>
+        </section>
+        <p className="book-foot">Updated 30 December 2026</p>
+      </div>
+    </div>
+  );
+}
+
 /** How long the door takes to swing open, then how long the screen takes to fade. */
 const DOOR_MS = 750;
 const FADE_MS = 900;
 
-function Title({ month, best, onStart, onBook, onProfile, profile }: TitleProps) {
+function Title({ month, best, onStart, onBook, onPrivacy, onProfile, profile }: TitleProps) {
   const [phase, setPhase] = useState<"idle" | "door" | "fade">("idle");
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
@@ -495,6 +551,9 @@ function Title({ month, best, onStart, onBook, onProfile, profile }: TitleProps)
               Play data: {consent === "yes" ? "on" : "off"}
             </button>
           )}
+          <button type="button" className="book-link" onClick={onPrivacy}>
+            Privacy
+          </button>
         </div>
         <a className="credit" href="https://david-roman-portfolio.vercel.app" target="_blank" rel="noopener">
           A game by David Roman
@@ -631,7 +690,7 @@ function Over({ run, best, priorBest, priorScore, finds, onAgain, onMenu }: Over
 
 /* ───────────── the game ───────────── */
 
-type Screen = "title" | "play" | "over" | "book";
+type Screen = "title" | "play" | "over" | "book" | "privacy";
 
 export default function Game() {
   const [screen, setScreen] = useState<Screen>("title");
@@ -790,7 +849,11 @@ export default function Game() {
           e.preventDefault();
           cardRef.current?.fling("right");
         }
-      } else if ((e.key === "Enter" || e.key === " ") && !(e.target instanceof HTMLButtonElement)) {
+      } else if (
+        (screen === "title" || screen === "over") &&
+        (e.key === "Enter" || e.key === " ") &&
+        !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement)
+      ) {
         e.preventDefault();
         start();
       }
@@ -826,6 +889,7 @@ export default function Game() {
             profile={profile}
             onStart={start}
             onBook={() => setScreen("book")}
+            onPrivacy={() => setScreen("privacy")}
             onProfile={(p) => {
               saveProfile(p);
               setProfile(p);
@@ -834,6 +898,7 @@ export default function Game() {
           />
         )}
         {screen === "book" && <Scrapbook onClose={() => setScreen("title")} />}
+        {screen === "privacy" && <Privacy onClose={() => setScreen("title")} />}
 
         {(screen === "play" || screen === "over") && (
           <div className="screen play" aria-hidden={screen === "over" || undefined}>
